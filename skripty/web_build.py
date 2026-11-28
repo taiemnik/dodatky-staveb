@@ -12,9 +12,11 @@ Výstup:  docs/data.js (window.DATA = {...})
 """
 import csv
 import glob
+import hashlib
 import json
 import math
 import random
+import re
 import statistics as st
 import sys
 from collections import Counter
@@ -203,10 +205,21 @@ cil = KOREN / "docs" / "data.js"
 cil.parent.mkdir(exist_ok=True)
 cil.write_text("window.DATA = " + json.dumps(DATA, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
 # Lokální aplikace v jednom souboru (data vložená přímo do stránky): otevře se dvojklikem, jde poslat e-mailem.
-stranka = (KOREN / "docs" / "index.html").read_text(encoding="utf-8")
-assert stranka.count('<script src="data.js"></script>') == 1
-(KOREN / "dodatky-staveb.html").write_text(
-    stranka.replace('<script src="data.js"></script>', "<script>\n" + cil.read_text(encoding="utf-8") + "</script>"), encoding="utf-8")
+# Odkaz na data nese otisk jejich obsahu (data.js?v=…). Bez něj prohlížeč drží starý data.js z mezipaměti ještě
+# deset minut po zveřejnění (GitHub Pages posílá max-age=600) a nová stránka pak pracuje se starými daty –
+# 28. 11. 2026 tak odkaz na dodatky v ruční kontrole vedl na „undefined“. Nový otisk = nová adresa = čerstvá data.
+# Pracuje se s bajty, aby se stránce nezměnily konce řádků.
+ZNACKA_DAT = re.compile(rb'<script src="data\.js(?:\?v=[0-9a-f]+)?"></script>')
+soubor_stranky = KOREN / "docs" / "index.html"
+surova = soubor_stranky.read_bytes()
+assert len(ZNACKA_DAT.findall(surova)) == 1, "ve stránce má být právě jeden odkaz na data.js"
+otisk = hashlib.sha1(cil.read_bytes()).hexdigest()[:10]
+s_otiskem = ZNACKA_DAT.sub(f'<script src="data.js?v={otisk}"></script>'.encode("ascii"), surova)
+if s_otiskem != surova:
+    soubor_stranky.write_bytes(s_otiskem)
+# lokální verze: místo odkazu data vložená přímo do stránky (funkce jako náhrada, aby se zpětná lomítka v datech nečetla jako značky)
+vlozena = ("<script>\n" + cil.read_text(encoding="utf-8") + "</script>").encode("utf-8")
+(KOREN / "dodatky-staveb.html").write_bytes(ZNACKA_DAT.sub(lambda m: vlozena, s_otiskem))
 print(f"docs/data.js: {cil.stat().st_size/1024:.0f} kB | město {len(mesto)} smluv | kohorta ČR {len(cr)} | vzorek {vzorek['celek']['n']}"
       f" | detail města: {'ne' if BEZ_DETAILU else 'ano'}")
 print("vzorek:", json.dumps(vzorek["celek"], ensure_ascii=False))
