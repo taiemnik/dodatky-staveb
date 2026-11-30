@@ -77,7 +77,7 @@ legend{padding:0;font-size:13px;color:var(--text-secondary);margin-bottom:3px}
 .cf button{font-size:12px;padding:2px 7px}
 .cf button[aria-pressed="true"]{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
 .cf-stav{margin:0;line-height:1.35}.cf-stav:empty{display:none}
-section[id],h2[id],h3[id]{scroll-margin-top:var(--lista,110px)}
+section[id],details[id],h2[id],h3[id]{scroll-margin-top:var(--lista,110px)}
 /* bodový graf má tisíce teček: vzhled drží třídy, ne atributy u každé tečky */
 #k-bod circle{stroke:var(--surface-1);stroke-width:1.5;cursor:pointer}
 #k-bod .t1{fill:var(--t1)}#k-bod .t2{fill:var(--t2)}#k-bod .t3{fill:var(--t3)}#k-bod .moje{fill:var(--moje)}
@@ -92,17 +92,59 @@ th button i{font-style:normal;margin-left:4px;opacity:.4}
 th[aria-sort] button{color:var(--text-primary)}
 th[aria-sort] button i{opacity:1}
 @media (max-width:640px){.cf-rychle{display:none}.cf input{width:96px}}
+/* one pager (30. 11. 2026): hlavička s dlaždicemi, karty, akordeony, tlačítko „?“ s oknem metodiky */
+main{max-width:1160px}
+.hero{padding:22px 0 4px}
+.stitek{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-secondary);
+  border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-bottom:12px;background:var(--surface-1)}
+.hero h1{font-size:34px;letter-spacing:-.01em;max-width:26ch}
+.hero .lead{font-size:16px;max-width:74ch}
+.hero-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:18px 0 6px}
+.hero-dl .dl{background:var(--surface-1);border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.hero-dl .dl b{font-size:30px}
+nav.obsah{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+nav.obsah a{font-size:13px;text-decoration:none;color:var(--text-secondary);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--surface-1)}
+nav.obsah a:hover{color:var(--text-primary);border-color:var(--text-muted)}
+.sekce{border-radius:14px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sekce h2{font-size:22px}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--one);margin:0 0 4px}
+details.akordeon{background:var(--surface-1);border:1px solid var(--line);border-radius:14px;margin-top:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+details.akordeon > summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px 22px;cursor:pointer;color:var(--text-primary)}
+details.akordeon > summary::-webkit-details-marker{display:none}
+details.akordeon > summary::after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--text-muted);
+  border-bottom:2px solid var(--text-muted);transform:rotate(45deg);transition:transform .15s}
+details.akordeon[open] > summary::after{transform:rotate(-135deg)}
+details.akordeon > summary h2{margin:0;font-size:18px}
+details.akordeon > summary div > span{display:block;font-size:13px;color:var(--text-secondary);margin-top:2px}
+.obsah-akordeonu{padding:4px 22px 22px;border-top:1px solid var(--line)}
+.info-tl{position:fixed;right:20px;bottom:20px;z-index:8;width:52px;height:52px;border-radius:50%;border:0;background:var(--one);
+  color:#fff;font-size:24px;font-weight:700;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.info-tl:hover{filter:brightness(1.12)}
+dialog#info{max-width:840px;width:calc(100% - 32px);max-height:calc(100vh - 48px);border:1px solid var(--line);border-radius:14px;
+  padding:0;background:var(--surface-1);color:var(--text-primary)}
+dialog#info::backdrop{background:rgba(0,0,0,.45)}
+.info-hlava{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;
+  background:var(--surface-1);border-bottom:1px solid var(--line)}
+.info-hlava h2{margin:0;font-size:18px}
+.info-telo{padding:4px 22px 22px}
+.info-telo h3{font-size:15px;margin:18px 0 6px}
+footer{padding-bottom:72px;line-height:1.8}
+footer button{font-size:12px;padding:3px 9px;margin-left:6px}
+@media (max-width:640px){.hero h1{font-size:26px}.hero-dl{grid-template-columns:repeat(2,1fr);gap:8px}.hero-dl .dl{padding:10px 12px}
+  .hero-dl .dl b{font-size:22px}.sekce{padding:16px}details.akordeon > summary{padding:14px 16px}.obsah-akordeonu{padding:4px 16px 16px}
+  .info-tl{right:12px;bottom:12px}}
 </style>
 </head>
 <body class="viz-root">
 <main>
-<header>
+<header class="hero">
+  <span class="stitek">Pilot · Registr smluv · <span id="hero-datum"></span></span>
   <h1>O kolik městům narůstá cena staveb přes dodatky</h1>
-  <p class="lead">Srovnání měst nad Registrem smluv: stavební smlouvy statutárních měst a obcí III. a II. typu, jejich dodatky a konečná cena. Jednotkou je stavební akce – smlouva o dílo a všechny její dodatky. Změna se počítá proti ceně v původní smlouvě, bez DPH.</p>
-  <div class="varovani" id="oprava-dat" style="border-width:2px"><b>30. 11. 2026: opraven výběr smluv – dřívější verze stránky velkou část staveb neukazovala.</b> Pravidlo pro předmět smlouvy vyřadilo tisíce stavebních smluv, chyběl rok 2026, smlouvy podepsané před rokem 2022 a smlouvy, které Hlídač státu neřadí do stavebnictví. <span id="doplnek-veta"></span><span id="oprava-bezi"></span><span id="uplnost-veta"></span>„Kopřivnice do hloubky“ byla doplněna o 4 smlouvy a o dodatky přiložené k původní smlouvě pod názvem typu „D1.pdf“. Ověřovacího vzorku z roku 2023 se oprava netýká.</div>
-  <div class="varovani"><b>Pilot, ne hotová statistika.</b> Čísla vznikla 25. 11. 2026 automatickým čtením smluv a dodatků. Dodatky, u kterých se cena z textu a hodnota v registru neshodly, jsou vedené jako „neurčeno“ a do výsledků se nepočítají. Než z čísel uděláte závěr o konkrétní stavbě, otevřete si její záznam.</div>
+  <p class="lead">Stavební smlouvy statutárních měst a obcí III. a II. typu, jejich dodatky a konečná cena. Jednotkou je stavební akce – smlouva o dílo se všemi dodatky; změna se počítá proti ceně v původní smlouvě, bez DPH. Vyberte své město a porovnejte ho se stejně velkými městy, krajem a celou republikou.</p>
+  <div class="hero-dl" id="hero-dl"></div>
+  <p class="pozn">Pilotní výsledky z vyplněných polí registru – u konkrétní stavby si vždy otevřete její záznam. Jak čísla vznikla, co neříkají a co je nového, ukáže tlačítko <b>?</b> vpravo dole.</p>
 </header>
-<nav class="pozn" style="margin-top:14px">Na stránce: <a href="#kohorta">moje město</a> · <a href="#vsechna">všechna města</a> · <a href="#smlouvy">hledat smlouvu a seznam smluv</a> · <a href="#kontrola">ruční kontrola</a> · <a href="#typy">standard podle typu stavby</a> · <a href="#vzorek">ověřovací vzorek</a> · <a href="#mesto">Kopřivnice do hloubky</a> · <a href="#metoda">metoda</a></nav>
+<nav class="obsah" aria-label="Obsah stránky"><a href="#kohorta">Moje město</a><a href="#vsechna">Všechna města</a><a href="#typy">Standard podle typu stavby</a><a href="#smlouvy">Hledat smlouvu</a><a href="#kontrola">Ruční kontrola</a><a href="#vzorek">Ověřovací vzorek</a><a href="#mesto"><span class="jm-mesta"></span> z textu dodatků</a></nav>
 
 <div class="cf" id="cf" role="group" aria-label="Cenový filtr celé stránky">
   <b>Původní cena</b>
@@ -121,6 +163,7 @@ th[aria-sort] button i{opacity:1}
 </div>
 
 <section class="sekce" id="kohorta">
+  <p class="kicker">Srovnání</p>
   <h2>Jak si vede moje město proti ostatním</h2>
   <p class="lead">Vyberte město. Ukáže se vedle průměru stejně velkých měst, měst se stejným typem úřadu, svého kraje a celé republiky. Filtry vedle platí pro město i pro všechna srovnání.</p>
   <div class="filtry">
@@ -131,9 +174,11 @@ th[aria-sort] button i{opacity:1}
     <label>Korunový práh<select id="k-prah"><option value="500000">0,5 mil. Kč</option><option value="1000000" selected>1 mil. Kč</option><option value="2000000">2 mil. Kč</option><option value="5000000">5 mil. Kč</option></select></label>
   </div>
   <div id="k-moje-vystup"></div>
-  <div class="varovani" id="k-var"></div>
+</section>
 
-  <h2 id="vsechna" style="margin-top:26px">Všechna města</h2>
+<section class="sekce" id="vsechna">
+  <p class="kicker">Celá republika</p>
+  <h2>Všechna města</h2>
   <p class="pozn">Souhrn za všechna města, nebo za výběr podle typu města, kraje a velikosti. Cenový filtr celé stránky a filtry roku a typu stavby nahoře platí i tady.</p>
   <div class="filtry">
     <label>Typ města<select id="k-kat"><option value="">všechny</option></select></label>
@@ -153,8 +198,29 @@ th[aria-sort] button i{opacity:1}
     <div class="posuv"><div id="k-bod" style="min-width:700px"></div></div>
     <div class="legenda"><span id="k-leg-moje" hidden><i style="background:var(--moje);border-radius:50%"></i><b></b></span><span><i style="background:var(--t1);border-radius:50%"></i>do 20 %</span><span><i style="background:var(--t2);border-radius:50%"></i>20–30 % (anomálie)</span><span><i style="background:var(--t3);border-radius:50%"></i>30 % a víc (abnormální)</span><span>křivka = nárůst o korunový práh</span></div>
     <p class="pozn">Vodorovně původní cena v logaritmickém měřítku (s cenovým filtrem se osa přiblíží na zvolený rozsah), svisle změna ceny. Nad křivkou je nárůst větší než korunový práh. Smlouvy beze změny v grafu nejsou. Kliknutím se otevře záznam smlouvy na Hlídači státu. Když nahoře zvolíte „Moje město“, jeho smlouvy jsou červené a v popředí, ostatní zeslábnou; červené tečky zůstávají vidět i tehdy, když je filtry typu, kraje, velikosti nebo města níže z výběru vyřadí.</p></div>
+</section>
 
-  <h3 id="smlouvy" style="margin-top:18px">Smlouvy ke kontrole</h3>
+<section class="sekce" id="typy">
+  <p class="kicker">Norma</p>
+  <h2>Standard podle typu stavby a extrémy nad ním</h2>
+  <p class="pozn"><b>Standard</b> je běžné pásmo změny ceny ve skupině – mezi dolní a horní čtvrtinou smluv, se započtením těch, kde se cena nezměnila. <b>Extrém</b> je smlouva nad horní hradbou své skupiny (horní čtvrtina + 1,5násobek rozpětí čtvrtin, nejméně +10 %). U skupin pod 8 smluv se bere hradba celého souboru. Výchozí jsou všechna města podle filtrů výše (cena, rok, druh a povaha prací, typ města, kraj, velikost) a smlouvy z let 2022–2025; smlouvy zvoleného města jsou v grafu červeně. Ověřovací sady s cenou z textu dodatků jdou vybrat v poli „Data“.</p>
+  <div class="filtry">
+    <label>Data<select id="t-data"><option value="cr">všechna města (podle filtrů výše)</option><option value="moje">jen moje město</option><option value="mesto">město z textu dodatků (pilot)</option><option value="vz">Česko – náhodný vzorek 2023 (cena z textu)</option></select></label>
+    <label>Členit podle<select id="t-klic"><option value="k">druhu stavby</option><option value="h">povahy prací</option><option value="kat">typu města</option></select></label>
+  </div>
+  <div class="graf"><h3>Pruh je běžné pásmo (čtvrtiny), čárka medián, tečky smlouvy</h3>
+    <p class="pozn" id="t-graf-pozn"></p>
+    <div class="posuv"><div id="t-graf" style="min-width:700px"></div></div>
+    <div class="legenda"><span><i style="background:var(--moje);border-radius:50%"></i>smlouvy zvoleného města</span><span><i style="background:var(--one);border-radius:50%"></i>smlouva v běžném rozmezí</span><span><i style="background:transparent;border:2px solid var(--plus);border-radius:50%;width:9px;height:9px"></i>extrém nad hradbou</span><span><i style="background:var(--one);opacity:.22"></i>běžné pásmo (čtvrtiny)</span></div></div>
+  <div class="tab" style="max-height:none"><table id="t-tab"></table></div>
+  <h3 style="margin-top:18px">Extrémy</h3>
+  <p class="pozn" id="t-ext-pozn"></p>
+  <div class="tab"><table id="t-ext"></table></div>
+</section>
+
+<section class="sekce" id="smlouvy">
+  <p class="kicker">Seznam</p>
+  <h2>Hledat smlouvu a seznam smluv</h2>
   <div class="filtry">
     <label style="flex:1;max-width:520px">Hledat smlouvu podle názvu (a města)<input id="k-hledat" class="kt-in" type="search" placeholder="např. Horákové, nebo: revitalizace centra Kopřivnice" autocomplete="off"></label>
   </div>
@@ -163,8 +229,8 @@ th[aria-sort] button i{opacity:1}
   <div class="filtry" style="align-items:center"><button id="k-pred" type="button">‹ předchozí</button><span class="pozn" id="k-str"></span><button id="k-dal" type="button">další ›</button></div>
 </section>
 
-<section class="sekce" id="kontrola">
-  <h2>Ruční kontrola: ověřte si čísla sami</h2>
+<details class="akordeon" id="kontrola"><summary><div><h2>Ruční kontrola: ověřte si čísla sami</h2><span>Vylosujte smlouvy, porovnejte je se záznamem v registru a pošlete protokol.</span></div></summary>
+<div class="obsah-akordeonu">
   <p class="lead">Čísla na této stránce vznikla strojově. Tady je může kdokoli zkontrolovat proti registru: stránka vylosuje smlouvy, vy u každé otevřete záznam a zaškrtnete, co sedí. Odpovědi zůstávají jen ve vašem prohlížeči, dokud protokol sami nepošlete dál.</p>
   <p class="pozn" id="kt-cekat"></p>
 
@@ -212,11 +278,11 @@ th[aria-sort] button i{opacity:1}
       <li><b>Co kontrola neověří:</b> kolik se skutečně zaplatilo a proč dodatek vznikl. Průměry a podíly výše jsou jen součty řádků, které tu kontrolujete – když sedí řádky, sedí i ony.</li>
     </ul>
   </details>
-</section>
+</div></details>
 
 
-<section class="sekce" id="vzorek">
-  <h2>Ověření: náhodný vzorek smluv z roku 2023 s cenou přečtenou z dodatků</h2>
+<details class="akordeon" id="vzorek"><summary><div><h2>Ověřovací vzorek: náhodné smlouvy z roku 2023 s cenou z textu dodatků</h2><span>Jiná metoda než srovnání měst – proti tomuto vzorku se měří, jak přesná jsou pole registru.</span></div></summary>
+<div class="obsah-akordeonu">
   <p class="pozn" id="vz-popis"></p>
   <div class="dlazdice" id="vz-dl"></div>
   <div class="grafy">
@@ -229,10 +295,11 @@ th[aria-sort] button i{opacity:1}
         <li>Studie IDEA při CERGE-EI (12/2025) uvádí, že po roce 2016 se cena změnila u více než 40 % stavebních zakázek; u nejdražší skupiny u zhruba 35 %, u středních u 10 %. Počítala jen zakázky z Věstníku, tedy bez malých.</li>
       </ul></div>
   </div>
-</section>
+</div></details>
 
-<section class="sekce" id="mesto">
-  <h2><span class="jm-mesta"></span>: všechny stavební smlouvy do hloubky</h2>
+<details class="akordeon" id="mesto"><summary><div><h2><span class="jm-mesta"></span>: ceny přečtené z textu dodatků</h2><span>Ověřovací sada z pilotu 25.–27. 11. 2026: smlouvy 2016–2024 od 1,65 mil. Kč bez DPH. Sběr přes API ji neaktualizuje.</span></div></summary>
+<div class="obsah-akordeonu">
+  <p class="varovani">Tahle část stojí na jiné metodě než zbytek stránky: cena se tu čte z textu každého dodatku, ne z vyplněných polí registru. Je to ověřovací sada z pilotu z 25.–27. 11. 2026 (smlouvy podepsané 2016–2024 od 1,65 mil. Kč bez DPH), proto má jiný počet smluv než srovnání měst a sběr přes API ji neaktualizuje. Slouží jako měřítko: proti ní se ověřuje, jak přesně srovnání měst odhaduje změnu ceny.</p>
   <p class="pozn" id="m-popis"></p>
   <div class="filtry">
     <label>Rok podpisu<select id="m-rok"><option value="">všechny</option><option value="2016-2019">2016–2019</option><option value="2020-2022">2020–2022</option><option value="2023-2024">2023–2024</option></select></label>
@@ -251,26 +318,21 @@ th[aria-sort] button i{opacity:1}
     <div class="posuv"><div id="m-razeni" style="min-width:680px"></div></div>
     <p class="pozn">Najetím myší se ukáže akce a ceny<span class="jen-detail">, kliknutím se otevře záznam na Hlídači státu</span>. Smlouvy s neurčenou cenou v grafu nejsou.</p></div>
   <details class="jen-detail"><summary>Tabulka smluv (stejná data jako v grafu)</summary><div class="tab"><table id="m-tab"></table></div></details>
-</section>
+</div></details>
 
-<section class="sekce" id="typy">
-  <h2>Standard podle typu stavby a extrémy nad ním</h2>
-  <p class="pozn"><b>Standard</b> je běžné pásmo změny ceny ve skupině – mezi dolní a horní čtvrtinou smluv, se započtením těch, kde se cena nezměnila. <b>Extrém</b> je smlouva nad horní hradbou své skupiny (horní čtvrtina + 1,5násobek rozpětí čtvrtin, nejméně +10 %). U skupin pod 8 smluv se bere hradba celého souboru. Pásmo i hradba se počítají jen ze smluv, které projdou cenovým filtrem celé stránky.</p>
-  <div class="filtry">
-    <label>Data<select id="t-data"><option value="mesto">město do hloubky</option><option value="vz">Česko – náhodný vzorek 2023</option></select></label>
-    <label>Členit podle<select id="t-klic"><option value="k">druhu stavby</option><option value="h">povahy prací</option><option value="kat">typu města</option></select></label>
-  </div>
-  <div class="graf"><h3>Každá tečka je jedna smlouva; pruh je běžné pásmo, čárka medián</h3>
-    <div class="posuv"><div id="t-graf" style="min-width:700px"></div></div>
-    <div class="legenda"><span><i style="background:var(--one);border-radius:50%"></i>smlouva v běžném rozmezí</span><span><i style="background:var(--plus);border-radius:50%"></i>extrém nad hradbou</span><span><i style="background:var(--one);opacity:.22"></i>běžné pásmo (čtvrtiny)</span></div></div>
-  <div class="tab" style="max-height:none"><table id="t-tab"></table></div>
-  <h3 style="margin-top:18px">Extrémy</h3>
-  <p class="pozn" id="t-ext-pozn"></p>
-  <div class="tab"><table id="t-ext"></table></div>
-</section>
 
-<section class="sekce" id="metoda">
-  <h2>Jak čísla vznikla a co neříkají</h2>
+<footer id="pata"></footer>
+<button type="button" class="info-tl" id="info-tl" aria-label="Jak čísla vznikla, co neříkají a co je nového" title="Jak čísla vznikla a co je nového">?</button>
+<dialog id="info" aria-labelledby="info-nadpis">
+  <div class="info-hlava"><h2 id="info-nadpis">Jak čísla vznikla a co je nového</h2><button type="button" id="info-zavrit" aria-label="Zavřít">✕ Zavřít</button></div>
+  <div class="info-telo">
+    <h3>Co je nového</h3>
+  <div class="varovani" id="oprava-dat"><b>30. 11. 2026: opraven výběr smluv – dřívější verze stránky velkou část staveb neukazovala.</b> Pravidlo pro předmět smlouvy vyřadilo tisíce stavebních smluv, chyběl rok 2026, smlouvy podepsané před rokem 2022 a smlouvy, které Hlídač státu neřadí do stavebnictví. <span id="doplnek-veta"></span><span id="oprava-bezi"></span><span id="uplnost-veta"></span>U smluv, kde město po dodatku přepsalo cenu v původním záznamu, se dodatek počítal dvakrát; původní cena se teď bere ze starší verze záznamu v Registru smluv. „Kopřivnice z textu dodatků“ byla 27. 11. doplněna o 4 smlouvy a o dodatky přiložené k původní smlouvě pod názvem typu „D1.pdf“. Ověřovacího vzorku z roku 2023 se oprava netýká.</div>
+    <h3>Pilot, ne hotová statistika</h3>
+    <p>Čísla vznikla 25. 11. 2026 automatickým čtením smluv a dodatků. Dodatky, u kterých se cena z textu a hodnota v registru neshodly, jsou vedené jako „neurčeno“ a do výsledků se nepočítají. Než z čísel uděláte závěr o konkrétní stavbě, otevřete si její záznam.</p>
+    <h3>Srovnání měst: z čeho je a co neumí</h3>
+    <div id="k-var"></div>
+    <h3>Jak čísla vznikla a co neříkají</h3>
   <ul>
     <li><b>Zdroj:</b> <a href="https://www.hlidacstatu.cz" target="_blank" rel="noopener">Hlídač státu</a> (dohledání dodatků, čistý text příloh, obor smlouvy) a Registr smluv (otevřená data), vlastní výpočet. Data Hlídače státu jsou pod licencí <a href="https://creativecommons.org/licenses/by/4.0/legalcode.cs" target="_blank" rel="noopener">CC BY 4.0</a>; u jednotlivých smluv vede odkaz na jejich záznam.</li>
     <li><b>Města:</b> sídla obcí s rozšířenou působností (205) a obce s pověřeným úřadem (183), pokud do registru smlouvy dávají – menší obce nemusí. Praha a městské části zahrnuty nejsou. Smlouvy příspěvkových organizací a firem města (pod jejich vlastním IČO) tu nejsou.</li>
@@ -284,8 +346,8 @@ th[aria-sort] button i{opacity:1}
   </ul>
   <p><b>Co z toho neplyne:</b> registr ukazuje sjednané ceny, ne zaplacené. Vícepráce zadané jako nová zakázka v řetězu nejsou. Důvod dodatku je vyčtený podle slov v textu, ne posouzený člověkem. Málo dodatků neznamená dobře připravenou stavbu – rezerva může být schovaná v původní ceně.</p>
   <p class="pozn" id="reg-popis"></p>
-</section>
-<footer id="pata"></footer>
+  </div>
+</dialog>
 </main>
 <div id="tip" role="status"></div>
 
@@ -461,17 +523,27 @@ function razeni(el, radky) {
 
 // ---------- 2b) standard podle typu a extrémy ----------
 (function () {
-  const MIN_HRADBA = 10, sm = a => { const m = prumer(a); return Math.sqrt(prumer(a.map(x => (x - m) ** 2))); };
+  const MIN_HRADBA = 10, MAX_TECEK = 250, sm = a => { const m = prumer(a); return Math.sqrt(prumer(a.map(x => (x - m) ** 2))); };
   const hradba = z => Math.max(kvantil(z, .75) + 1.5 * (kvantil(z, .75) - kvantil(z, .25)), MIN_HRADBA);
   function radky() {
-    // sjednotit oba zdroje na stejný tvar; jen smlouvy s jistou cenou
-    if ($('t-data').value === 'mesto') return D.mesto.filter(r => !r.n && vCene(r.b)).map(r => ({k: r.k, h: r.h, b: r.b, f: r.f, z: r.z, d: r.d, p: r.p, id: r.id, r: r.r, kat: D.kategorie.indexOf('obec III. typu')}));
+    // sjednotit zdroje na stejný tvar; jen smlouvy s jistou cenou
+    const v = $('t-data').value, H = window.HLAVNI;
+    if (v === 'cr' || v === 'moje') {                  // hlavní data: stejné filtry jako „Všechna města“ (bez filtru změny ceny), roky průměrů
+      if (!H) return [];
+      const jm = H.mojeJmeno();
+      if (v === 'moje' && !jm) return [];
+      return H.R.filter(r => r.z != null && H.vlastnostiOK(r) && H.doPrumeru(r) && (v === 'moje' ? r.mesto === jm : H.uzemiOK(r)))
+        .map(r => ({k: r.druh, h: r.povaha, b: r.b, f: r.b + r.kc, z: r.z, d: r.d, p: r.p, id: r.idv, r: r.rok, kat: r.kat, mesto: r.mesto}));
+    }
+    if (v === 'mesto') return D.mesto.filter(r => !r.n && vCene(r.b)).map(r => ({k: r.k, h: r.h, b: r.b, f: r.f, z: r.z, d: r.d, p: r.p, id: r.id, r: r.r, kat: D.kategorie.indexOf('obec III. typu')}));
     return D.vz.filter(r => r[5] && r[3] != null && vCene(r[2])).map(r => ({k: r[0], h: r[1], b: r[2], f: r[2] * (1 + r[3] / 100), z: r[3], d: r[4], p: '', id: '', r: 2023, kat: r[6]}));
   }
   function kresli() {
     const klic = $('t-klic').value, nazvy = klic === 'k' ? D.druhy : klic === 'h' ? D.povahy : D.kategorie, R = radky();
+    const v = $('t-data').value, jm = window.HLAVNI && v === 'cr' ? window.HLAVNI.mojeJmeno() : '';
+    $('t-graf-pozn').textContent = '';
     if (!R.length) {
-      $('t-graf').innerHTML = '<p class="pozn">Cenovému filtru neodpovídá žádná smlouva s jistou cenou.</p>';
+      $('t-graf').innerHTML = `<p class="pozn">${v === 'moje' && !(window.HLAVNI && window.HLAVNI.mojeJmeno()) ? 'Nahoře v oddílu „Moje město“ vyberte město.' : 'Filtrům neodpovídá žádná smlouva se známou cenou.'}</p>`;
       $('t-tab').innerHTML = ''; $('t-ext').innerHTML = ''; $('t-ext-pozn').textContent = ''; return;
     }
     const hVse = hradba(R.map(r => r.z));
@@ -481,24 +553,35 @@ function razeni(el, radky) {
     const velke = sk.filter(s => s.rr.length >= 3);
     // --- graf: řádek = skupina, tečka = smlouva ---
     const W = 1000, L = 190, P = 96, RH = 46, T = 26, H = T + velke.length * RH + 8;
-    const lo = Math.min(-10, Math.floor(Math.min(...R.map(r => r.z)) / 10) * 10), hi = Math.max(20, Math.ceil(Math.max(...R.map(r => r.z)) / 10) * 10);
-    const x = v => L + (W - L - P) * (v - lo) / (hi - lo);
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Změna ceny po skupinách">`;
-    for (let t = lo; t <= hi; t += 10) s += `<line class="osa" x1="${x(t)}" x2="${x(t)}" y1="${T - 6}" y2="${H - 6}"/><text x="${x(t)}" y="12" text-anchor="middle">${t > 0 ? '+' : t < 0 ? '−' : ''}${Math.abs(t)} %</text>`;
+    // osa oříznutá na −40 až +80 %: jinak by jeden extrém (stovky procent) smáčkl všechny skupiny do proužku; větší změny leží u okraje
+    const zs = R.map(r => r.z), lo = Math.max(-40, Math.min(-10, Math.floor(Math.min(...zs) / 10) * 10)), hi = Math.min(80, Math.max(20, Math.ceil(Math.max(...zs) / 10) * 10));
+    const oriznuto = Math.min(...zs) < lo || Math.max(...zs) > hi;
+    const x = v => L + (W - L - P) * (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Změna ceny po skupinách">`, zkraceno = false;
+    for (let t = lo; t <= hi; t += (hi - lo) > 120 ? 20 : 10) s += `<line class="osa" x1="${x(t)}" x2="${x(t)}" y1="${T - 6}" y2="${H - 6}"/><text x="${x(t)}" y="12" text-anchor="middle">${t > 0 ? '+' : t < 0 ? '−' : ''}${Math.abs(t)} %</text>`;
     velke.forEach((g, i) => {
       const y = T + i * RH + RH / 2, z = g.rr.map(r => r.z), q1 = kvantil(z, .25), q3 = kvantil(z, .75), me = kvantil(z, .5);
       s += `<text x="${L - 10}" y="${y - 2}" text-anchor="end" class="hodnota">${esc(g.nazev)}</text><text x="${L - 10}" y="${y + 13}" text-anchor="end">${g.rr.length} smluv</text>`;
       s += `<rect x="${x(q1)}" y="${y - 13}" width="${Math.max(x(q3) - x(q1), 2)}" height="26" rx="3" fill="var(--one)" fill-opacity=".22" data-tip="${esc(`${g.nazev}\nběžné pásmo ${pct(q1)} až ${pct(q3)}\nmedián ${pct(me)} · průměr ${pct(prumer(z))}`)}"/>`;
       s += `<line x1="${x(me)}" x2="${x(me)}" y1="${y - 16}" y2="${y + 16}" stroke="var(--text-primary)" stroke-width="2"/>`;
       s += `<line x1="${x(Math.min(g.h, hi))}" x2="${x(Math.min(g.h, hi))}" y1="${y - 16}" y2="${y + 16}" stroke="var(--text-muted)" stroke-width="1"/>`;
-      [...g.rr].sort((a, b) => a.z - b.z).forEach((r, j) => {            // stejné hodnoty by se překryly -> lehce rozhodit ve svislém směru
-        const cy = y + ((j % 5) - 2) * 4.2, tip = `${r.p || g.nazev}\n${r.r} · ${mil(r.b)} → ${mil(r.f)} (${pct(r.z)})\n${r.ex ? 'extrém: hradba skupiny je ' + pct(g.h) : 'v běžném rozmezí'}`;
-        const kruh = `<circle cx="${x(r.z)}" cy="${cy}" r="4.5" fill="var(--${r.ex ? 'plus' : 'one'})" stroke="var(--surface-1)" stroke-width="1.5" data-tip="${esc(tip)}"/>`;
+      // velká skupina (stovky smluv): tečkou jen největší extrémy a smlouvy zvoleného města, jinak by graf zahltil prohlížeč
+      const tecky = g.rr.length > MAX_TECEK ? [...g.rr.filter(r => r.ex).sort((a, b) => b.z - a.z).slice(0, 40), ...g.rr.filter(r => jm && r.mesto === jm && !r.ex)] : g.rr;
+      [...tecky].sort((a, b) => (a.mesto === jm) - (b.mesto === jm) || a.z - b.z).forEach((r, j) => {   // stejné hodnoty by se překryly -> lehce rozhodit
+        const moje = jm && r.mesto === jm, cy = y + ((j % 5) - 2) * 4.2;
+        const tip = `${r.mesto ? r.mesto + ' – ' : ''}${r.p || g.nazev}\n${r.r} · ${mil(r.b)} → ${mil(r.f)} (${pct(r.z)})\n${r.ex ? 'extrém: hradba skupiny je ' + pct(g.h) : 'v běžném rozmezí'}`;
+        // zvolené město = plná červená tečka, extrém = prázdný kroužek (barva i tvar, aby se nepletly), ostatní = modrá
+        const kruh = moje ? `<circle cx="${x(r.z)}" cy="${cy}" r="5.5" fill="var(--moje)" stroke="var(--surface-1)" stroke-width="1.5" data-tip="${esc(tip)}"/>`
+          : r.ex ? `<circle cx="${x(r.z)}" cy="${cy}" r="4" fill="var(--surface-1)" stroke="var(--plus)" stroke-width="2" data-tip="${esc(tip)}"/>`
+          : `<circle cx="${x(r.z)}" cy="${cy}" r="4.5" fill="var(--one)" stroke="var(--surface-1)" stroke-width="1.5" data-tip="${esc(tip)}"/>`;
         s += r.id ? `<a href="https://www.hlidacstatu.cz/Detail/${r.id}" target="_blank" rel="noopener">${kruh}</a>` : kruh;
       });
+      if (g.rr.length > MAX_TECEK) zkraceno = true;
       s += `<text x="${W}" y="${y + 4}" text-anchor="end">průměr ${pct(prumer(z))}</text>`;
     });
     $('t-graf').innerHTML = velke.length ? s + '</svg>' : '<p class="pozn">Po filtrech nemá žádná skupina aspoň 3 smlouvy – graf se nekreslí.</p>';
+    $('t-graf-pozn').textContent = (zkraceno ? `U skupin nad ${MAX_TECEK} smluv jsou tečkou jen největší extrémy (nejvýš 40) a smlouvy zvoleného města; pásmo a medián jsou ze všech. ` : '')
+      + (oriznuto ? `Osa je oříznutá na ${pct(lo, 0)} až ${pct(hi, 0)}; větší změny leží u okraje (skutečnou hodnotu ukáže bublina).` : '');
     // --- tabulka standardů ---
     $('t-tab').innerHTML = '<tr><th>Skupina</th><th class="c">Smluv</th><th class="c">Cena se změnila</th><th class="c">Medián</th><th class="c">Průměr</th><th class="c">Směr. odchylka</th><th class="c">Běžné pásmo</th><th class="c">Nejvíc</th><th class="c">Hradba</th><th class="c">Extrémů</th></tr>'
       + [{nazev: 'Celkem', rr: R, h: hVse}, ...sk].map(g => { const z = g.rr.map(r => r.z), zm = z.filter(v => Math.abs(v) > 0.005);
@@ -508,16 +591,17 @@ function razeni(el, radky) {
           + `<td class="c">${g.nazev === 'Celkem' ? R.filter(r => r.ex).length : g.rr.filter(r => r.ex).length}</td></tr>`; }).join('')
       + '<tr><td colspan="10" class="pozn">* skupina pod 8 smluv: použita hradba celého souboru. Počítají se jen smlouvy s jistou cenou.</td></tr>';
     // --- extrémy ---
-    const ex = R.filter(r => r.ex).sort((a, b) => b.z - a.z), jmenovite = $('t-data').value === 'mesto' && D.meta.s_detailem;
-    $('t-ext-pozn').textContent = `${ex.length} z ${R.length} smluv je nad hradbou své skupiny.` + (jmenovite ? '' : ' Bez názvu města a akce – jde o neověřený pilot.');
+    const ex = R.filter(r => r.ex).sort((a, b) => b.z - a.z), jmenovite = v === 'cr' || v === 'moje' || (v === 'mesto' && D.meta.s_detailem), MAX_RADKU = 100;
+    $('t-ext-pozn').textContent = `${ex.length.toLocaleString('cs-CZ')} z ${R.length.toLocaleString('cs-CZ')} smluv je nad hradbou své skupiny.`
+      + (ex.length > MAX_RADKU ? ` V tabulce je ${MAX_RADKU} s největším nárůstem.` : '') + (jmenovite ? '' : ' Bez názvu města a akce – jde o neověřený pilot.');
     $('t-ext').innerHTML = `<tr><th class="c">Změna</th><th class="c">Hradba</th><th>Skupina</th>${jmenovite ? '<th>Akce</th>' : ''}<th class="c">Původní cena</th><th class="c">Konečná cena</th><th class="c">Dodatků</th></tr>`
-      + ex.map(r => `<tr><td class="c">${pct(r.z)}</td><td class="c">${pct(r.hr)}</td><td>${esc(r.sk)}</td>`
-        + (jmenovite ? `<td><a href="https://www.hlidacstatu.cz/Detail/${r.id}" target="_blank" rel="noopener">${esc(r.p)}</a> (${r.r})</td>` : '')
+      + ex.slice(0, MAX_RADKU).map(r => `<tr><td class="c">${pct(r.z)}</td><td class="c">${pct(r.hr)}</td><td>${esc(r.sk)}</td>`
+        + (jmenovite ? `<td>${r.mesto ? esc(r.mesto) + ': ' : ''}<a href="https://www.hlidacstatu.cz/Detail/${r.id}" target="_blank" rel="noopener">${esc(r.p)}</a> (${r.r})</td>` : '')
         + `<td class="c">${mil(r.b)}</td><td class="c">${mil(r.f)}</td><td class="c">${r.d === 1 && !jmenovite ? 'ano' : r.d}</td></tr>`).join('');
   }
-  $('t-data').options[0].textContent = D.meta.mesto + ' – všechny smlouvy';
+  $('t-data').options[2].textContent = D.meta.mesto + ' – ceny z textu dodatků (pilot)';
   ['t-data', 't-klic'].forEach(i => $(i).addEventListener('change', kresli));
-  CENA.odberatele.push(kresli);
+  window.kresliTypy = kresli;                            // překresluje ho hlavní oddíl po každé změně filtrů (i cenového)
   kresli();
 })();
 
@@ -551,7 +635,7 @@ function razeni(el, radky) {
                      : `Průměry „všech měst“ se proto budou měnit. `) : '') + `<b>Čísla jen z vyplněných polí registru, bez čtení dodatků.</b> Data: API Hlídače státu, stavební smlouvy od 1 mil. Kč bez DPH (kde registr cenu bez DPH nemá, s DPH) podepsané ${OD}–${Math.max(...roky)} a starší, které měly od roku ${OD} dodatek; sběr ${D.meta.sestaveno.split('-').reverse().map(Number).join('. ')}. `
       + `Na ${pr.smluv} smlouvách s cenou ověřenou z textu trefila tato metoda pásmo změny u ${cs(pr.pasmo / pr.smluv * 100, 0)} % a našla ${pr.najde20} z ${pr.skut20} nárůstů nad 20 %. `
       + `Co neumí: hodnota dodatku nemá znaménko (zlevnění se může tvářit jako zdražení); dodatek chybně přiložený k původní smlouvě místo vlastního záznamu v polích není; `
-      + `a když město přepíše cenu původního záznamu, vychází změna menší. Proto je dole tabulka s odkazy – každé číslo si lze ověřit. `
+      + `a když město přepíše cenu původního záznamu, opraví se to jen tam, kde to doloží starší verze záznamu v registru. Proto je na stránce seznam smluv s odkazy – každé číslo si lze ověřit. `
       + (pk.mest_sebrano ? `Obce II. typu smlouvy uveřejňovat nemusí: v datech je ${pk.smluv} smluv z ${pk.mest} obcí (staženo ${pk.mest_sebrano} ze ${pk.mest_celkem}).` : '')
     : `<b>Čísla jen z vyplněných polí registru, bez čtení dodatků.</b> Zatím z ${D.meta.mesice_exportu.length} stažených měsíců, takže většina dodatků chybí: `
       + `ve vzorku výše mělo dodatek ${v.s_dodatkem} smluv, tady je vidět u ${D.vzorek.lehka_videla}. `
@@ -568,13 +652,26 @@ function razeni(el, radky) {
   // vlastnosti smlouvy: cenový filtr, rok, druh, povaha (platí pro „moje město“ i pro všechna města)
   const vlastnostiOK = r => vCene(r.b) && rokOK(r) && ($('k-druh').value === '' || r.druh == $('k-druh').value) && ($('k-povaha').value === '' || r.povaha == $('k-povaha').value);
   const zmenaOK = r => { const zm = $('k-zmena').value; return zm === '' || (zm === 'nezn' ? r.z == null : zm === 'minus' ? r.z != null && r.z < -0.005 : r.z != null && r.z >= +zm); };
+  // území a velikost (filtry oddílu „Všechna města“)
+  const uzemiOK = r => { const g = id => $(id).value, jm = g('k-jmeno').trim().toLowerCase();
+    return (g('k-kat') === '' || r.kat == g('k-kat')) && (g('k-kraj') === '' || r.kraj == g('k-kraj')) && (g('k-mesto') === '' || r.obyv == g('k-mesto'))
+      && (!jm || r.mesto.toLowerCase().includes(jm)); };
   function filtr() {
-    const g = id => $(id).value, jm = g('k-jmeno').trim().toLowerCase();
-    return R.filter(r => vlastnostiOK(r) && zmenaOK(r) && (g('k-kat') === '' || r.kat == g('k-kat')) && (g('k-kraj') === '' || r.kraj == g('k-kraj'))
-      && (g('k-mesto') === '' || r.obyv == g('k-mesto')) && (!jm || r.mesto.toLowerCase().includes(jm)));
+    return R.filter(r => vlastnostiOK(r) && zmenaOK(r) && uzemiOK(r));
   }
   // „Moje město“: '' = nezadáno, null = takové město v datech není (stačí začátek názvu)
   const mojeJmeno = () => { const jm = $('k-moje').value.trim().toLowerCase(); return jm ? D.mesta.find(m => m.toLowerCase() === jm) || D.mesta.find(m => m.toLowerCase().startsWith(jm)) || null : ''; };
+  window.HLAVNI = {R, vlastnostiOK, doPrumeru, uzemiOK, mojeJmeno};   // čte ho „Standard podle typu stavby“
+
+  // dlaždice v hlavičce: celá republika, roky průměrů, bez filtrů
+  const okno = R.filter(r => r.rok >= OD && r.rok <= STAT_DO), oknoZn = okno.filter(r => r.z != null);
+  const korun = rr => (rr.reduce((a, r) => a + r.b + r.kc, 0) / rr.reduce((a, r) => a + r.b, 0) - 1) * 100;
+  $('hero-datum').textContent = 'data k ' + D.meta.sestaveno.split('-').reverse().map(Number).join('. ');
+  $('hero-dl').innerHTML = dl(new Set(okno.map(r => r.mesto)).size.toLocaleString('cs-CZ'), 'měst se stavební smlouvou', `z ${D.meta.mest_celkem} sledovaných`)
+    + dl(okno.length.toLocaleString('cs-CZ'), `stavebních smluv ${OD}–${STAT_DO}`, `od 1 mil. Kč, dohromady ${cs(okno.reduce((a, r) => a + r.b, 0) / 1e9, 1)} mld. Kč`)
+    + dl(cs(okno.filter(r => r.d > 0).length / okno.length * 100, 0) + ' %', 'smluv má dodatek', 'zachycený v registru')
+    + dl(pct(korun(oknoZn)), 'korunově', 'o kolik dodatky zvedly součet cen')
+    + dl(cs(oknoZn.filter(r => r.z >= 20).length / oknoZn.length * 100, 1) + ' %', 'smluv zdražilo o 20 % a víc', 'podle polí registru');
   const pod = (k, n) => n ? `${k} (${cs(k / n * 100, k / n < 0.1 && k ? 1 : 0)} %)` : '–';   // malé podíly na jedno desetinné místo
   function sance(nazev, rr, prah) {                      // jeden řádek tabulky šancí
     const zn = rr.filter(r => r.z != null), n = zn.length, z = zn.map(r => r.z);
@@ -738,6 +835,7 @@ function razeni(el, radky) {
     moje(prah);
     aktualni = vse;
     tabulka();
+    if (window.kresliTypy) window.kresliTypy();
   }
   // ---------- seznam smluv: hledání podle názvu a řazení kliknutím na sloupec ----------
   const kolator = new Intl.Collator('cs', {numeric: true, sensitivity: 'base'});
@@ -942,7 +1040,7 @@ function razeni(el, radky) {
     if (!maObsah(pamet.vzorky[akt.kod])) { const k = rozbor(akt.kod); nastav(sestavKod(k.los, k.n, k.jd, k.mesto)); } else popisVzorku();
     najdi();
   });
-  if (platny(zOdkazu)) setTimeout(() => $('kontrola').scrollIntoView(), 0);   // až po cenové liště, jejíž výšku skok respektuje
+  if (platny(zOdkazu)) setTimeout(() => { $('kontrola').open = true; $('kontrola').scrollIntoView(); }, 0);   // až po cenové liště, jejíž výšku skok respektuje
 })();
 
 // ---------- cenová lišta: pole od/do, rychlé volby a překreslení všech oddílů ----------
@@ -984,6 +1082,17 @@ function razeni(el, radky) {
     + `Vazbu na původní smlouvu má vyplněnou ${cs(r.s_navazanym / r.zaznamu * 100, 0)} % všech záznamů.`;
   // uvedení zdroje ve tvaru, který žádá licence Hlídače státu: „Zdroj: Hlídač státu“ s odkazem + odkaz na licenci + vyznačená úprava
   $('pata').innerHTML = `Sestaveno ${D.meta.sestaveno.split('-').reverse().map(Number).join('. ')}. Zdroj: <a href="https://www.hlidacstatu.cz" target="_blank" rel="noopener">Hlídač státu</a> a Registr smluv, vlastní výpočet (<a href="https://creativecommons.org/licenses/by/4.0/legalcode.cs" target="_blank" rel="noopener">CC BY 4.0</a>); počty obyvatel ČSÚ. Pilotní verze – čísla se mohou změnit.`;
+  // tlačítko „?“ vpravo dole a odkaz v patičce otevřou okno s metodikou a novinkami; klik mimo obsah ho zavře
+  const okno = $('info');
+  $('pata').insertAdjacentHTML('beforeend', ' <button type="button" id="pata-info">Jak čísla vznikla a co neříkají</button>');
+  ['info-tl', 'pata-info'].forEach(i => $(i).addEventListener('click', () => okno.showModal()));
+  $('info-zavrit').addEventListener('click', () => okno.close());
+  okno.addEventListener('click', e => { if (e.target === okno) okno.close(); });
+  // odkaz z obsahu na sbalený oddíl ho rozbalí
+  document.querySelectorAll('nav.obsah a').forEach(a => a.addEventListener('click', () => {
+    const cil = document.querySelector(a.getAttribute('href'));
+    if (cil && cil.tagName === 'DETAILS') cil.open = true;
+  }));
   const tip = $('tip');
   document.addEventListener('mousemove', e => {
     const t = e.target.closest && e.target.closest('[data-tip]');
