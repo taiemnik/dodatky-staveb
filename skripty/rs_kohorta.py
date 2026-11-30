@@ -29,7 +29,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))      # obor.py leží vedle (režim -I složku skriptu nepřidá)
-from obor import RE_NESTAVBA, RE_STAVBA, bezdia, stavba_podle_hlidace     # noqa: E402
+from obor import RE_NESTAVBA, RE_STAVBA, bezdia, stavba_mimo_obor, stavba_podle_hlidace     # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 # --obor-od-hlidace: vstupem je sběr přes API, kde obor stavebnictví určil Hlídač -> jen se vylučuje (viz RE_NENI_STAVBA)
@@ -128,7 +128,7 @@ for ids, vs in verze.items():
         "prvni_cas": prvni["cas"][:10], "posl_cas": posl["cas"][:10],
         "prilohy": posl["prilohy"],
         "je_dodatek": bool(posl["navaz"]) or bool(re.search(r"dodat(ek|ku|kem|ky)", pn)),
-        "je_stavba": (stavba_podle_hlidace(pn) and (posl.get("obor") != "jine" or bool(RE_STAVBA.search(pn)))) if OBOR_OD_HLIDACE
+        "je_stavba": (stavba_mimo_obor(pn) if posl.get("obor") == "jine" else stavba_podle_hlidace(pn)) if OBOR_OD_HLIDACE
         else bool(RE_STAVBA.search(pn)) and not RE_NESTAVBA.search(pn),
     }
 print("smluv s obcí jako stranou:", len(smlouvy),
