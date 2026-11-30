@@ -8,12 +8,12 @@
 <style>
 /* Barvy jsou role, ne konkrétní odstíny – světlý a tmavý režim se přepíná na jednom místě. */
 .viz-root{color-scheme:light;--page:#f4f3f0;--surface-1:#fcfcfb;--line:#e4e3de;--text-primary:#0b0b0b;--text-secondary:#52514e;
-  --text-muted:#7b7a75;--minus:#2a78d6;--plus:#e34948;--zero:#b5b4ae;--one:#2a78d6;--t1:#86b6ef;--t2:#2a78d6;--t3:#0d366b;--moje:#d7261e;--warn-bg:#fff4d6;--warn-line:#e2b93b}
+  --text-muted:#7b7a75;--minus:#2a78d6;--plus:#e34948;--zero:#b5b4ae;--one:#2a78d6;--t1:#86b6ef;--t2:#2a78d6;--t3:#0d366b;--moje:#d7261e;--warn-bg:#fff4d6;--warn-line:#e2b93b;--metoda-b:#7445c2}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--page:#111110;--surface-1:#1a1a19;
   --line:#2e2e2c;--text-primary:#f0efec;--text-secondary:#c3c2b7;--text-muted:#8f8e88;--minus:#3987e5;--plus:#e66767;--zero:#6b6a66;
-  --one:#3987e5;--t1:#184f95;--t2:#3987e5;--t3:#b7d3f6;--moje:#ff5c52;--warn-bg:#3a3115;--warn-line:#8a7226}}
+  --one:#3987e5;--t1:#184f95;--t2:#3987e5;--t3:#b7d3f6;--moje:#ff5c52;--warn-bg:#3a3115;--warn-line:#8a7226;--metoda-b:#b493f0}}
 :root[data-theme="dark"] .viz-root{color-scheme:dark;--page:#111110;--surface-1:#1a1a19;--line:#2e2e2c;--text-primary:#f0efec;
-  --text-secondary:#c3c2b7;--text-muted:#8f8e88;--minus:#3987e5;--plus:#e66767;--zero:#6b6a66;--one:#3987e5;--t1:#184f95;--t2:#3987e5;--t3:#b7d3f6;--moje:#ff5c52;--warn-bg:#3a3115;--warn-line:#8a7226}
+  --text-secondary:#c3c2b7;--text-muted:#8f8e88;--minus:#3987e5;--plus:#e66767;--zero:#6b6a66;--one:#3987e5;--t1:#184f95;--t2:#3987e5;--t3:#b7d3f6;--moje:#ff5c52;--warn-bg:#3a3115;--warn-line:#8a7226;--metoda-b:#b493f0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--text-primary);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:1120px;margin:0 auto;padding:24px 16px 64px}
@@ -82,6 +82,15 @@ section[id],details[id],h2[id],h3[id]{scroll-margin-top:var(--lista,110px)}
 #k-bod circle{stroke:var(--surface-1);stroke-width:1.5;cursor:pointer}
 #k-bod .t1{fill:var(--t1)}#k-bod .t2{fill:var(--t2)}#k-bod .t3{fill:var(--t3)}#k-bod .moje{fill:var(--moje)}
 #k-bod.zeslabene circle:not(.moje){opacity:.28}
+/* štítek metody: A = srovnání měst z polí registru, B = ověřovací sada s cenou z textu dodatků */
+.metoda{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 11px;margin:0 0 8px;
+  border:1.5px solid currentColor;cursor:help;white-space:normal}
+.metoda::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.metoda.a{color:var(--one)}
+.metoda.b{color:var(--metoda-b);border-style:dashed}
+details.akordeon > summary .metoda{margin:6px 0 0}
+#vzorek .dl,#mesto .dl{border:1.5px dashed var(--metoda-b)}          /* dlaždice ověřovacích sad na první pohled jiné */
+.obsah-b{border-left:4px solid var(--metoda-b);padding:8px 12px;margin:12px 0;font-size:14px;color:var(--text-secondary)}
 /* nápověda k řádkům tabulky „Moje město“ */
 tr.s-tipem{cursor:help}
 tr.s-tipem:hover td{background:var(--line)}
@@ -142,7 +151,7 @@ footer button{font-size:12px;padding:3px 9px;margin-left:6px}
   <h1>O kolik městům narůstá cena staveb přes dodatky</h1>
   <p class="lead">Stavební smlouvy statutárních měst a obcí III. a II. typu, jejich dodatky a konečná cena. Jednotkou je stavební akce – smlouva o dílo se všemi dodatky; změna se počítá proti ceně v původní smlouvě, bez DPH. Vyberte své město a porovnejte ho se stejně velkými městy, krajem a celou republikou.</p>
   <div class="hero-dl" id="hero-dl"></div>
-  <p class="pozn">Pilotní výsledky z vyplněných polí registru – u konkrétní stavby si vždy otevřete její záznam. Jak čísla vznikla, co neříkají a co je nového, ukáže tlačítko <b>?</b> vpravo dole.</p>
+  <p class="pozn">Na stránce jsou dvě metody a jejich čísla se záměrně liší: <span class="metoda a" title="Čísla z vyplněných polí Registru smluv za všechna města. Jiná metoda než ověřovací sady – podrobnosti pod tlačítkem ?">Metoda A · srovnání měst z polí registru</span> je hlavní srovnání všech měst, <span class="metoda b" title="Ověřovací sada: cena přečtená z textu dodatků. Čísla se proto liší od srovnání měst (metoda A) – podrobnosti pod tlačítkem ?">Metoda B · ověřovací sada · cena z textu dodatků</span> slouží k ověření přesnosti na menším vzorku. Čísla mezi nimi přímo nesrovnávejte. Pilotní výsledky – u konkrétní stavby si vždy otevřete její záznam; jak čísla vznikla, ukáže tlačítko <b>?</b> vpravo dole.</p>
 </header>
 <nav class="obsah" aria-label="Obsah stránky"><a href="#kohorta">Moje město</a><a href="#vsechna">Všechna města</a><a href="#typy">Standard podle typu stavby</a><a href="#smlouvy">Hledat smlouvu</a><a href="#kontrola">Ruční kontrola</a><a href="#vzorek">Ověřovací vzorek</a><a href="#mesto"><span class="jm-mesta"></span> z textu dodatků</a></nav>
 
@@ -164,6 +173,7 @@ footer button{font-size:12px;padding:3px 9px;margin-left:6px}
 
 <section class="sekce" id="kohorta">
   <p class="kicker">Srovnání</p>
+  <span class="metoda a" title="Čísla z vyplněných polí Registru smluv za všechna města. Jiná metoda než ověřovací sady – podrobnosti pod tlačítkem ?">Metoda A · srovnání měst z polí registru</span>
   <h2>Jak si vede moje město proti ostatním</h2>
   <p class="lead">Vyberte město. Ukáže se vedle průměru stejně velkých měst, měst se stejným typem úřadu, svého kraje a celé republiky. Filtry vedle platí pro město i pro všechna srovnání.</p>
   <div class="filtry">
@@ -178,6 +188,7 @@ footer button{font-size:12px;padding:3px 9px;margin-left:6px}
 
 <section class="sekce" id="vsechna">
   <p class="kicker">Celá republika</p>
+  <span class="metoda a" title="Čísla z vyplněných polí Registru smluv za všechna města. Jiná metoda než ověřovací sady – podrobnosti pod tlačítkem ?">Metoda A · srovnání měst z polí registru</span>
   <h2>Všechna města</h2>
   <p class="pozn">Souhrn za všechna města, nebo za výběr podle typu města, kraje a velikosti. Cenový filtr celé stránky a filtry roku a typu stavby nahoře platí i tady.</p>
   <div class="filtry">
@@ -202,10 +213,11 @@ footer button{font-size:12px;padding:3px 9px;margin-left:6px}
 
 <section class="sekce" id="typy">
   <p class="kicker">Norma</p>
+  <span id="t-metoda"></span>
   <h2>Standard podle typu stavby a extrémy nad ním</h2>
   <p class="pozn"><b>Standard</b> je běžné pásmo změny ceny ve skupině – mezi dolní a horní čtvrtinou smluv, se započtením těch, kde se cena nezměnila. <b>Extrém</b> je smlouva nad horní hradbou své skupiny (horní čtvrtina + 1,5násobek rozpětí čtvrtin, nejméně +10 %). U skupin pod 8 smluv se bere hradba celého souboru. Výchozí jsou všechna města podle filtrů výše (cena, rok, druh a povaha prací, typ města, kraj, velikost) a smlouvy z let 2022–2025; smlouvy zvoleného města jsou v grafu červeně. Ověřovací sady s cenou z textu dodatků jdou vybrat v poli „Data“.</p>
   <div class="filtry">
-    <label>Data<select id="t-data"><option value="cr">všechna města (podle filtrů výše)</option><option value="moje">jen moje město</option><option value="mesto">město z textu dodatků (pilot)</option><option value="vz">Česko – náhodný vzorek 2023 (cena z textu)</option></select></label>
+    <label>Data<select id="t-data"><optgroup label="Metoda A – srovnání měst z polí registru"><option value="cr">všechna města (podle filtrů výše)</option><option value="moje">jen moje město</option></optgroup><optgroup label="Metoda B – ověřovací sady, cena z textu dodatků"><option value="mesto">město z textu dodatků (pilot)</option><option value="vz">Česko – náhodný vzorek 2023</option></optgroup></select></label>
     <label>Členit podle<select id="t-klic"><option value="k">druhu stavby</option><option value="h">povahy prací</option><option value="kat">typu města</option></select></label>
   </div>
   <div class="graf"><h3>Pruh je běžné pásmo (čtvrtiny), čárka medián, tečky smlouvy</h3>
@@ -220,6 +232,7 @@ footer button{font-size:12px;padding:3px 9px;margin-left:6px}
 
 <section class="sekce" id="smlouvy">
   <p class="kicker">Seznam</p>
+  <span class="metoda a" title="Čísla z vyplněných polí Registru smluv za všechna města. Jiná metoda než ověřovací sady – podrobnosti pod tlačítkem ?">Metoda A · srovnání měst z polí registru</span>
   <h2>Hledat smlouvu a seznam smluv</h2>
   <div class="filtry">
     <label style="flex:1;max-width:520px">Hledat smlouvu podle názvu (a města)<input id="k-hledat" class="kt-in" type="search" placeholder="např. Horákové, nebo: revitalizace centra Kopřivnice" autocomplete="off"></label>
@@ -229,7 +242,7 @@ footer button{font-size:12px;padding:3px 9px;margin-left:6px}
   <div class="filtry" style="align-items:center"><button id="k-pred" type="button">‹ předchozí</button><span class="pozn" id="k-str"></span><button id="k-dal" type="button">další ›</button></div>
 </section>
 
-<details class="akordeon" id="kontrola"><summary><div><h2>Ruční kontrola: ověřte si čísla sami</h2><span>Vylosujte smlouvy, porovnejte je se záznamem v registru a pošlete protokol.</span></div></summary>
+<details class="akordeon" id="kontrola"><summary><div><h2>Ruční kontrola: ověřte si čísla sami</h2><span>Vylosujte smlouvy, porovnejte je se záznamem v registru a pošlete protokol.</span><span class="metoda a">Metoda A · kontroluje srovnání měst</span></div></summary>
 <div class="obsah-akordeonu">
   <p class="lead">Čísla na této stránce vznikla strojově. Tady je může kdokoli zkontrolovat proti registru: stránka vylosuje smlouvy, vy u každé otevřete záznam a zaškrtnete, co sedí. Odpovědi zůstávají jen ve vašem prohlížeči, dokud protokol sami nepošlete dál.</p>
   <p class="pozn" id="kt-cekat"></p>
@@ -281,8 +294,9 @@ footer button{font-size:12px;padding:3px 9px;margin-left:6px}
 </div></details>
 
 
-<details class="akordeon" id="vzorek"><summary><div><h2>Ověřovací vzorek: náhodné smlouvy z roku 2023 s cenou z textu dodatků</h2><span>Jiná metoda než srovnání měst – proti tomuto vzorku se měří, jak přesná jsou pole registru.</span></div></summary>
+<details class="akordeon" id="vzorek"><summary><div><h2>Ověřovací vzorek: náhodné smlouvy z roku 2023 s cenou z textu dodatků</h2><span>Jiná metoda než srovnání měst – proti tomuto vzorku se měří, jak přesná jsou pole registru.</span><span class="metoda b" title="Ověřovací sada: cena přečtená z textu dodatků. Čísla se proto liší od srovnání měst (metoda A) – podrobnosti pod tlačítkem ?">Metoda B · ověřovací sada · 97 smluv z roku 2023, cena z textu dodatků</span></div></summary>
 <div class="obsah-akordeonu">
+  <p class="obsah-b"><b>Ověřovací sada, ne srovnání měst.</b> Náhodný vzorek smluv podepsaných v roce 2023, u kterých se cena četla z textu všech dodatků. Čísla proto nejsou totožná s dlaždicemi a tabulkami nahoře (metoda A, pole registru, všechna města 2022–2025); slouží k tomu, aby se dalo změřit, jak přesně metoda A trefuje skutečnost.</p>
   <p class="pozn" id="vz-popis"></p>
   <div class="dlazdice" id="vz-dl"></div>
   <div class="grafy">
@@ -297,8 +311,9 @@ footer button{font-size:12px;padding:3px 9px;margin-left:6px}
   </div>
 </div></details>
 
-<details class="akordeon" id="mesto"><summary><div><h2><span class="jm-mesta"></span>: ceny přečtené z textu dodatků</h2><span>Ověřovací sada z pilotu 25.–27. 11. 2026: smlouvy 2016–2024 od 1,65 mil. Kč bez DPH. Sběr přes API ji neaktualizuje.</span></div></summary>
+<details class="akordeon" id="mesto"><summary><div><h2><span class="jm-mesta"></span>: ceny přečtené z textu dodatků</h2><span>Ověřovací sada z pilotu 25.–27. 11. 2026: smlouvy 2016–2024 od 1,65 mil. Kč bez DPH. Sběr přes API ji neaktualizuje.</span><span class="metoda b" title="Ověřovací sada: cena přečtená z textu dodatků. Čísla se proto liší od srovnání měst (metoda A) – podrobnosti pod tlačítkem ?">Metoda B · ověřovací sada · cena z textu dodatků, smlouvy 2016–2024</span></div></summary>
 <div class="obsah-akordeonu">
+  <p class="obsah-b"><b>Ověřovací sada, ne srovnání měst.</b> Jiné období (2016–2024), jiný práh (1,65 mil. Kč bez DPH) a cena přečtená z textu dodatků. Proto má jiný počet smluv a jiná procenta než <span class="jm-mesta"></span> v oddílu „Moje město“ (metoda A). Obě čísla jsou správně – měří jinou věc jiným způsobem.</p>
   <p class="pozn" id="m-popis"></p>
   <div class="filtry">
     <label>Rok podpisu<select id="m-rok"><option value="">všechny</option><option value="2016-2019">2016–2019</option><option value="2020-2022">2020–2022</option><option value="2023-2024">2023–2024</option></select></label>
@@ -325,6 +340,9 @@ footer button{font-size:12px;padding:3px 9px;margin-left:6px}
 <dialog id="info" aria-labelledby="info-nadpis">
   <div class="info-hlava"><h2 id="info-nadpis">Jak čísla vznikla a co je nového</h2><button type="button" id="info-zavrit" aria-label="Zavřít">✕ Zavřít</button></div>
   <div class="info-telo">
+    <h3>Dvě metody na stránce – proto se některá čísla liší</h3>
+    <p><span class="metoda a" title="Čísla z vyplněných polí Registru smluv za všechna města. Jiná metoda než ověřovací sady – podrobnosti pod tlačítkem ?">Metoda A · srovnání měst z polí registru</span><br>Hlavní srovnání: stavební smlouvy všech sledovaných měst podepsané od roku 2022 (průměry z let 2022–2025), změna ceny z vyplněných polí registru. Platí pro dlaždice nahoře, „Moje město“, „Všechna města“, standard podle typu (výchozí volba), seznam smluv a ruční kontrolu.</p>
+    <p><span class="metoda b" title="Ověřovací sada: cena přečtená z textu dodatků. Čísla se proto liší od srovnání měst (metoda A) – podrobnosti pod tlačítkem ?">Metoda B · ověřovací sada · cena z textu dodatků</span><br>Ověřovací sady: náhodný vzorek 97 smluv z roku 2023 a všechny stavební smlouvy <span class="jm-mesta"></span> z let 2016–2024 od 1,65 mil. Kč. Cena se čte z textu každého dodatku. Jiné období, jiný práh a přesnější metoda – proto jiná procenta. Slouží k ověření, jak přesně metoda A trefuje skutečnost (výsledek je v odstavci „Srovnání měst: z čeho je a co neumí“).</p>
     <h3>Co je nového</h3>
   <div class="varovani" id="oprava-dat"><b>30. 11. 2026: opraven výběr smluv – dřívější verze stránky velkou část staveb neukazovala.</b> Pravidlo pro předmět smlouvy vyřadilo tisíce stavebních smluv, chyběl rok 2026, smlouvy podepsané před rokem 2022 a smlouvy, které Hlídač státu neřadí do stavebnictví. <span id="doplnek-veta"></span><span id="oprava-bezi"></span><span id="uplnost-veta"></span>U smluv, kde město po dodatku přepsalo cenu v původním záznamu, se dodatek počítal dvakrát; původní cena se teď bere ze starší verze záznamu v Registru smluv. „Kopřivnice z textu dodatků“ byla 27. 11. doplněna o 4 smlouvy a o dodatky přiložené k původní smlouvě pod názvem typu „D1.pdf“. Ověřovacího vzorku z roku 2023 se oprava netýká.</div>
     <h3>Pilot, ne hotová statistika</h3>
@@ -542,6 +560,9 @@ function razeni(el, radky) {
   function kresli() {
     const klic = $('t-klic').value, nazvy = klic === 'k' ? D.druhy : klic === 'h' ? D.povahy : D.kategorie, R = radky();
     const v = $('t-data').value, jm = window.HLAVNI && v === 'cr' ? window.HLAVNI.mojeJmeno() : '';
+    // štítek metody podle zvolených dat: A = srovnání měst z polí registru, B = ověřovací sada s cenou z textu dodatků
+    $('t-metoda').innerHTML = v === 'cr' || v === 'moje' ? '<span class="metoda a">Metoda A · srovnání měst z polí registru</span>'
+      : `<span class="metoda b">Metoda B · ověřovací sada · ${v === 'mesto' ? esc(D.meta.mesto) + ', smlouvy 2016–2024' : 'náhodný vzorek 2023'}, cena z textu dodatků – čísla nejsou totožná se srovnáním měst</span>`;
     $('t-graf-pozn').textContent = '';
     if (!R.length) {
       $('t-graf').innerHTML = `<p class="pozn">${v === 'moje' && !(window.HLAVNI && window.HLAVNI.mojeJmeno()) ? 'Nahoře v oddílu „Moje město“ vyberte město.' : 'Filtrům neodpovídá žádná smlouva se známou cenou.'}</p>`;
