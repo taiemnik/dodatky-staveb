@@ -18,8 +18,9 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 KOREN = Path(__file__).resolve().parent.parent
 EXPORTY = Path(sys.argv[1]) if len(sys.argv) > 1 else KOREN / "data/cr/kohorta_2023.csv"
-API_KOHORTA = Path(sys.argv[2]) if len(sys.argv) > 2 else KOREN / "data/cr_api/kohorta_2022-2025.csv"
+API_KOHORTA = Path(sys.argv[2]) if len(sys.argv) > 2 else KOREN / "data/cr_api/kohorta_2022-2026.csv"
 API_DATA = Path(sys.argv[3]) if len(sys.argv) > 3 else KOREN / "data/rs_api2"
+DOPLNEK = KOREN / "data/rs_api3"        # doplňkový sběr: záznamy, které plný sběr neměl
 
 
 def nacti(cesta):
@@ -51,7 +52,7 @@ v_kohorte_api = {r["ids"] for r in nacti(API_KOHORTA)}
 
 # všechny záznamy, které API vrátilo (i ty, které do kohorty neprošly – jiný rok, nižší cena, dodatek)
 v_datech_api = set()
-for soubor in API_DATA.glob("rs_*.jsonl.gz"):
+for soubor in [*API_DATA.glob("rs_*.jsonl.gz"), *DOPLNEK.glob("rs_*.jsonl.gz")]:
     with gzip.open(soubor, "rt", encoding="utf-8") as f:
         for radek in f:
             v_datech_api.add(str(json.loads(radek)["ids"]))

@@ -58,6 +58,25 @@ Ne na přesnou cenu, ano jako síto. Na 192 smlouvách s cenou ověřenou z text
 
 Skupiny mají jednotky až desítky smluv – je to směr, ne norma. Na normu pro „města typu X a stavby typu Y“ je potřeba plný sběr.
 
+## Oprava výběru smluv (30. 11. 2026) – platí místo tabulky níže
+
+Stránka z 28. 11. velkou část městských staveb neukazovala. Ve stažených datech byly, vyřadil je výpočet kohorty; další se nestáhly vůbec.
+
+| Příčina | Příklad | Oprava |
+|---|---|---|
+| Záznam, který Hlídač řadí do stavebnictví, musel navíc obsahovat stavební slovo z našeho slovníku | Předprostor Technického muzea (27,6 mil.); v Kopřivnici 27 smluv, celkem 5 622 záznamů | data z API se jen **vylučují** (`obor.py`: koupě, dary, nájmy, příspěvky, projekty a dozory, služby, rámcové smlouvy) |
+| Kohorta končila rokem 2025, ačkoli se sbíral i 2026 | ZŠ Dr. M. Horákové (2026) | roky 2022–2026; průměry a podíly dál jen 2022–2025 |
+| Hlídač část staveb neřadí do stavebnictví | táž ZŠ (32,7 mil.) | `api_doplnek.py`: smlouvy mimo obor se stavebním slovem v předmětu |
+| Smlouvy podepsané před 2022 se nesbíraly, ani když měly pozdější dodatky | Revitalizace centra III (2020, 98,5 mil.) | `api_doplnek.py`: původní smlouvy k dodatkům od 2022 a všechny jejich dodatky |
+
+Kontrola úplnosti proti exportům to neukázala: srovnávací seznam prošel **stejným slovníkem** jako data, takže stavby, které slovník nepozná, chyběly v obou. Chybu našel uživatel dotazem na konkrétní akce.
+
+- **Kohorta po opravě filtru** (bez dokončeného doplňku): 17 091 smluv, z toho 14 313 z let 2022–2025 s podílem dodatků 58 % a 2 775 z roku 2026. Průběžná čísla doplňku jsou na stránce.
+- **Nová pravidla na náhodných vzorcích:** z 90 nově přidaných smluv jsem jako zjevně nestavební označil jednotky; vyřazení stojí na slovech v předmětu, takže část smluv je zařazena chybně oběma směry. Ručně ověřené to není.
+- **Starší smlouvy** (před 2022) jsou v datech jen tehdy, když se od roku 2022 měnily. Do průměrů se proto nepočítají.
+- **Konečná cena nula nebo záporná** (33 smluv) se vede jako neznámá – hodnoty dodatků v polích registru se nedají sečíst.
+- **Stránka:** cenový filtr od–do pro všechny oddíly, červené tečky zvoleného města, řazení tabulky smluv a hledání podle názvu.
+
 ## Plný sběr přes API Hlídače státu (27.–28. 11. 2026)
 
 Stavební smlouvy (`oblast:stav`) nad 1 mil. Kč s DPH podepsané od roku 2022 a k nim navázané dodatky, jen metadata. Tabulka je kohorta pro dashboard: podpis 2022–2025, cena od 1 mil. Kč bez DPH.
@@ -82,7 +101,7 @@ Stránka má oddíl „Ruční kontrola“ (`docs/index.html#kontrola`). Slouž�
 2. **Úplnost (od vlastní evidence ke stránce).** Vylosovaný vzorek neodhalí smlouvu, která na stránce chybí. Kontrolor proto vezme několik smluv z vlastní evidence, hledá je podle města a textu v předmětu a zapíše, kolik jich našel.
 3. **Protokol.** Souhrn a odpovědi jdou zkopírovat jako text nebo stáhnout jako CSV (středník, UTF-8). Odpovědi zůstávají jen v prohlížeči kontrolora, stránka je nikam neposílá.
 
-Vzorek určuje kód (například `4821-10-0-Kopřivnice` = los 4821, 10 smluv, i bez dodatku, město Kopřivnice). Odkaz `…/#kontrola=<kód>` dá každému stejné smlouvy, takže dva lidé mohou zkontrolovat totéž nezávisle. Kód platí pro data z téhož sestavení; datum sestavení je v protokolu.
+Vzorek určuje kód (například `4821-10-0-Kopřivnice` = los 4821, 10 smluv, i bez dodatku, město Kopřivnice; s cenovým filtrem `4821-10-0-c5000000_10000000-Kopřivnice`). Odkaz `…/#kontrola=<kód>` dá každému stejné smlouvy, takže dva lidé mohou zkontrolovat totéž nezávisle. Kód platí pro data z téhož sestavení; datum sestavení je v protokolu.
 
 **Co čekat – a co by znamenalo chybu:**
 
@@ -90,7 +109,7 @@ Vzorek určuje kód (například `4821-10-0-Kopřivnice` = los 4821, 10 smluv, i
 |---|---|---|
 | smlouva, původní cena, počet navázaných dodatků | sedí skoro vždy – jsou opsané z registru | víc než 1 smlouva z 10 = chyba sběru nebo výpočtu |
 | konečná cena proti textu dodatku | odhad z polí registru; na 191 smlouvách s cenou přečtenou z textu trefil pásmo změny u 82 % | výrazně horší výsledek = síto z metadat je slabší, než tvrdíme |
-| úplnost | sběr našel 87 % smluv známých z exportů registru | výrazně míň nalezených = sběr má díru, kterou kontrola proti exportům neukázala |
+| úplnost | stránka má 85 % smluv známých z exportů registru (před dokončením doplňku) | výrazně míň nalezených = díra ve sběru nebo ve výběru, kterou kontrola proti exportům neukazuje |
 
 Zkouška 28. 11. 2026 na jedné smlouvě (Kopřivnice, Letní stadion – II. etapa): původní cena 18 969 309 Kč i dva navázané dodatky odpovídají záznamu v Registru smluv. Hlídač státu v seznamu dodatků ukazuje ceny s DPH (869 715 a 190 727 Kč), stránka počítá bez DPH – na to návod u kontroly upozorňuje.
 
@@ -133,8 +152,10 @@ Spouštět z kořene repa. Python vždy s `-I` (zpracovává stažená data).
 | `skripty/rs_struktura.py` | jak města dodatky zveřejňují: podíl s vazbou na původní smlouvu a s vyplněnou hodnotou |
 | `skripty/rs_kohorta.py`, `rs_souhrn.py` | „lehká metoda“: stavební smlouvy měst podepsané v daném roce, dodatky a změna ceny jen z metadat; vrstvené tabulky |
 | `skripty/hs_api.py`, `api_sber.py` | API Hlídače s tokenem z `.env`; plný sběr metadat stavebních smluv a dodatků 388 měst od roku 2022 do `data/rs_api2/` (jeden dotaz za 4 s, jde přerušit a pustit znovu; u každého města kontroluje úplnost) |
-| `skripty/uplnost_api.py` | kolik smluv známých z exportů registru sběr přes API nenajde – kontrola úplnosti po každém sběru |
-| `skripty/aktualizuj.sh` | po dalším kusu sběru: kohorta 2022–2025, kontrola úplnosti, stránka a commit (push zvlášť) |
+| `skripty/api_doplnek.py` | doplňkový sběr do `data/rs_api3/`: smlouvy mimo obor stavebnictví se stavebním slovem, starší smlouvy k dodatkům od 2022 a jejich dodatky |
+| `skripty/obor.py` | pravidla „je to smlouva o stavebních pracích?“ pro data z exportů i z API |
+| `skripty/uplnost_api.py` | kolik smluv známých z exportů registru stránka nemá – kontrola po každém sběru (nepozná smlouvy, které nepozná ani slovník) |
+| `skripty/aktualizuj.sh` | po dalším kusu sběru: kohorta 2022–2026 z obou sběrů, kontrola úplnosti, stránka a commit (push zvlášť) |
 | `skripty/hs_hledej.py` | hledání na Hlídači dotazovacím jazykem → CSV |
 | `skripty/pilot_mesto.py` | pro seznam smluv stáhne detaily, nejstarší verzi záznamu, navázané dodatky a texty dodatků |
 | `skripty/pilot_dopln_api.py`, `pravidla.py` | doplní pilot přes API: záznamy, které seznam z webu vynechal, a dodatky přiložené k původní smlouvě pod názvem `D1`, `DOD_1` (ověří je nadpisem v textu) |

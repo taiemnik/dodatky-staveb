@@ -11,7 +11,9 @@ Co dělá:
        c) příloha s „dodatek“ v názvu u pozdější verze původního záznamu      -> „přiložený“
   5) změnu ceny bere JEN z metadat (hodnota dodatku, změna hodnoty mezi verzemi) – texty nečte.
      Proto je výsledek orientační: říká, kolik se dá zjistit bez čtení dodatků.
-Vstup:   python rs_kohorta.py <složka s rs_*.jsonl> <obce.csv> <výstupní složka> [rok=2023] [práh bez DPH=1000000]
+Vstup:   python rs_kohorta.py <složka s rs_*.jsonl[,další složka]> <obce.csv> <výstupní složka> [rok=2023] [práh bez DPH=1000000]
+         [--obor-od-hlidace]  data z API: obor určil Hlídač; navíc se berou smlouvy starší než první rok, které
+         od něj měly navázaný dodatek (sloupec „starsi“)
 Výstup:  kohorta_<rok>.csv (smlouva = řádek), dodatky_<rok>.csv; souhrny na obrazovku
 """
 import csv
@@ -22,22 +24,22 @@ import json
 import os
 import re
 import sys
-import unicodedata
 from collections import Counter, defaultdict
 from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))      # obor.py leží vedle (režim -I složku skriptu nepřidá)
+from obor import RE_NESTAVBA, RE_STAVBA, bezdia, stavba_podle_hlidace     # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
-slozka, obce_csv, cil = sys.argv[1], sys.argv[2], sys.argv[3]
-ROK = sys.argv[4] if len(sys.argv) > 4 else "2023"      # jeden rok („2023“) nebo rozsah („2022-2025“)
+# --obor-od-hlidace: vstupem je sběr přes API, kde obor stavebnictví určil Hlídač -> jen se vylučuje (viz RE_NENI_STAVBA)
+OBOR_OD_HLIDACE = "--obor-od-hlidace" in sys.argv
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+slozka, obce_csv, cil = ARGS[0], ARGS[1], ARGS[2]
+ROK = ARGS[3] if len(ARGS) > 3 else "2023"      # jeden rok („2023“) nebo rozsah („2022-2026“)
 ROK_OD, ROK_DO = (ROK.split("-") + [ROK])[:2]
-PRAH = float(sys.argv[5]) if len(sys.argv) > 5 else 1_000_000
+PRAH = float(ARGS[4]) if len(ARGS) > 4 else 1_000_000
 os.makedirs(cil, exist_ok=True)
-
-
-def bezdia(s):
-    """Malá písmena bez diakritiky – pro hledání klíčových slov."""
-    s = unicodedata.normalize("NFD", html.unescape(s or ""))
-    return "".join(c for c in s if unicodedata.category(c) != "Mn").lower()
 
 
 def f(x):
@@ -52,19 +54,6 @@ with open(obce_csv, encoding="utf-8-sig", newline="") as fh:
 # Které typy měst do rozboru patří (sloupec „kategorie“ doplňuje kategorie_mest.py). Malé obce a Praha ne.
 KATEGORIE = {"statutární město", "obec III. typu", "obec II. typu"}
 
-# ---------- klasifikace předmětu smlouvy (klíčová slova; registr sám obor neeviduje) ----------
-RE_STAVBA = re.compile(
-    r"rekonstrukc|oprav[ayue]\b|opravy |vystavb|stavebni uprav|stavebni prac|revitalizac|modernizac|zateplen"
-    r"|pristavb|nastavb|novostavb|demolic|sanac[ei]|regenerac|vestavb|vybudovan|realizac[ei] stavby|zhotoveni stavby"
-    r"|\bstavb[ayu]\b|snizeni energeticke narocnosti|vymen[ay] (oken|stresni|kotl|vytah)|odkanalizovan|chodnik"
-    r"|cyklostezk|parkovist|parkovaci|hrist|kanalizac|vodovod|verejne(ho)? osvetleni|komunikac|\bmost[ue]?\b|lavk[ay]\b"
-    r"|strech|fasad|sportovni areal|socialni(ch)? zarizeni")
-RE_NESTAVBA = re.compile(
-    r"projektov|dokumentac|\bpd\b|dozor|\bbozp\b|\bnajem|\bnajmu|pacht|kupni|koupe|darovac|dotac|prispev|bremen"
-    r"|sluzebnost|pojist|uver|servis|licenc|software|studi[ei]\b|posud|zameren|geodet|administrac|inzenyrsk"
-    r"|uklid|svoz|odpad|zimni udrzb|udrzb[ayu] zelen|bezna udrzb|provozovan|pronaj|vypujc|budouci|prelozk|pripojen"
-    r"|dodavk[ayu] (elektr|plyn|tepl|vod)|sdruzen|spoluprac|komunalni(ch)? sluz|prevod|vyporadan|zajisteni financovani"
-    r"|dopravni obsluznost|architektonick|soutez o navrh|navrh stavby|sosb|\bvb\b|spolecne(m)? zadavani|prefakturac|projekcni")
 RE_DODATEK = re.compile(r"\bdodat(ek|ku|kem|ky|cich)?\b|\bdodatek|dodatek")
 STOP = set("smlouva smlouve smlouvy dilo dila dodatek dodatku ke k na o c cislo ze dne sod stavby stavba akce akci "
            "realizace realizaci zhotoveni v ve a s pro mesto mesta ul ulice ulici etapa".split())
@@ -77,16 +66,21 @@ def tokeny(p):
 # ---------- 1) + 2) načtení a složení verzí ----------
 verze = defaultdict(list)
 mesice = []
-soubory = {os.path.basename(s)[3:10]: s for s in glob.glob(os.path.join(slozka, "rs_*.jsonl.gz"))}
-soubory.update({os.path.basename(s)[3:10]: s for s in glob.glob(os.path.join(slozka, "rs_*.jsonl"))})   # rozbalený má přednost
-for mesic in sorted(soubory):
-    soubor = soubory[mesic]
+vstupy = []                                  # (měsíc nebo IČO, soubor) ze všech složek oddělených čárkou
+for jedna in slozka.split(","):
+    soubory = {os.path.basename(s)[3:-len(".jsonl.gz")]: s for s in glob.glob(os.path.join(jedna, "rs_*.jsonl.gz"))}
+    soubory.update({os.path.basename(s)[3:-len(".jsonl")]: s for s in glob.glob(os.path.join(jedna, "rs_*.jsonl"))})   # rozbalený má přednost
+    vstupy += sorted(soubory.items())
+videno = set()                               # tatáž verze záznamu může přijít z obou sběrů -> jednou
+for mesic, soubor in vstupy:
     mesice.append(mesic)
     # exporty leží zabalené (.gz), čteme je rovnou – nic se nemusí rozbalovat na disk
     with (gzip.open(soubor, "rt", encoding="utf-8") if soubor.endswith(".gz") else open(soubor, encoding="utf-8")) as fh:
         for radek in fh:
             r = json.loads(radek)
-            verze[r["ids"]].append(r)
+            if (r["ids"], r["idv"]) not in videno:
+                videno.add((r["ids"], r["idv"]))
+                verze[r["ids"]].append(r)
 print("měsíců:", len(mesice), mesice[0], "až", mesice[-1], "| záznamů (verzí):", sum(len(v) for v in verze.values()),
       "| smluv (ID smlouvy):", len(verze))
 
@@ -134,16 +128,19 @@ for ids, vs in verze.items():
         "prvni_cas": prvni["cas"][:10], "posl_cas": posl["cas"][:10],
         "prilohy": posl["prilohy"],
         "je_dodatek": bool(posl["navaz"]) or bool(re.search(r"dodat(ek|ku|kem|ky)", pn)),
-        "je_stavba": bool(RE_STAVBA.search(pn)) and not RE_NESTAVBA.search(pn),
+        "je_stavba": (stavba_podle_hlidace(pn) and (posl.get("obor") != "jine" or bool(RE_STAVBA.search(pn)))) if OBOR_OD_HLIDACE
+        else bool(RE_STAVBA.search(pn)) and not RE_NESTAVBA.search(pn),
     }
 print("smluv s obcí jako stranou:", len(smlouvy),
       "| z toho záznamy-dodatky:", sum(1 for s in smlouvy.values() if s["je_dodatek"]),
       "| s vyplněným navázaným záznamem:", sum(1 for s in smlouvy.values() if s["navaz"]))
 
 # ---------- 3) kohorta ----------
+# data z API: starší smlouva patří do kohorty, když od ROK_OD měla navázaný dodatek (např. stavba podepsaná 2020, dodatky 2023)
+zive = {s["navaz"] for s in smlouvy.values() if s["navaz"] and s["platny"] and s["datum"][:4] >= ROK_OD} if OBOR_OD_HLIDACE else set()
 kohorta = {ids: s for ids, s in smlouvy.items()
-           if not s["je_dodatek"] and s["je_stavba"] and s["platny"] and ROK_OD <= s["datum"][:4] <= ROK_DO
-           and OBCE[s["mesto_ico"]].get("kategorie") in KATEGORIE and s["dodavatel_ico"]
+           if not s["je_dodatek"] and s["je_stavba"] and s["platny"] and (ROK_OD <= s["datum"][:4] <= ROK_DO or (ids in zive and s["datum"][:4] < ROK_OD))
+           and OBCE[s["mesto_ico"]].get("kategorie") in KATEGORIE and (s["dodavatel_ico"] or OBOR_OD_HLIDACE)
            and s["h_prvni"] and s["h_prvni"] >= PRAH}
 print(f"KOHORTA {ROK}: stavební smlouvy měst (statutární, III. a II. typ), cena >= {PRAH:,.0f} Kč: {len(kohorta)}"
       f" | měst: {len({s['mesto_ico'] for s in kohorta.values()})}")
@@ -260,11 +257,16 @@ for ids, s in kohorta.items():
             zdroj_ceny = "nejasne_kopie"
     if konecna is None and s["h_posl"] and abs(s["h_posl"] - B) / B > 0.002 and s["n_verzi"] > 1:
         konecna, zdroj_ceny = s["h_posl"], "zmena_hodnoty_verze"
+    if konecna is not None and konecna <= 0:
+        # součet dodatků dává nulu nebo zápornou cenu (bývá to zrušení smlouvy nebo špatně vyplněná hodnota):
+        # takovou „změnu ceny“ nejde ukazovat ani počítat -> neznámá
+        konecna, zdroj_ceny = None, "nemozny_soucet"
     ma_dodatek = bool(samostatne) or n_pril > 0
     nz = navazujici(s, B, zt)
     o = OBCE[s["mesto_ico"]]
     radky.append({
         "ids": ids, "idv": s["idv"], "mesto": s["mesto"], "mesto_ico": s["mesto_ico"], "kategorie": o["kategorie"],
+        "starsi": int(s["datum"][:4] < ROK_OD),
         "kraj": o["kraj"],
         "obyvatel": o["obyvatel"], "bvs_skupina": o["bvs_skupina"], "dodavatel": s["dodavatel"],
         "dodavatel_ico": s["dodavatel_ico"], "datum": s["datum"], "cislo": s["cislo"], "predmet": s["predmet"][:200],

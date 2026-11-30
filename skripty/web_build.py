@@ -126,7 +126,8 @@ KATEGORIE = ["statutární město", "obec III. typu", "obec II. typu"]
 kraje = sorted({r["kraj"] for r in K})
 mesta = sorted({r["mesto"] for r in K})
 PASMA_MEST = ["do 5 tis.", "5–10 tis.", "10–20 tis.", "20–30 tis.", "30–50 tis.", "50–100 tis.", "100+ tis."]
-ZDROJE = ["bez dodatku", "hodnoty navázaných dodatků", "přepsaná hodnota původního záznamu", "dodatek bez ceny v registru"]
+ZDROJE = ["bez dodatku", "hodnoty navázaných dodatků", "přepsaná hodnota původního záznamu", "dodatek bez ceny v registru",
+          "hodnoty dodatků nejdou sečíst"]
 
 
 def pasmo_mesta(o):
@@ -139,7 +140,7 @@ def zdroj_ceny(r):
     if r["ma_dodatek"] == "0":
         return 0
     if r["zmena_pct"] == "":
-        return 3
+        return 4 if r["zdroj_ceny"] == "nemozny_soucet" else 3
     return 2 if r["zdroj_ceny"] == "zmena_hodnoty_verze" else 1
 
 
@@ -148,7 +149,8 @@ def zdroj_ceny(r):
 #  změna % (0 = bez dodatku, null = dodatek bez zjistitelné ceny), druh, povaha, jak je cena zjištěna,
 #  ID smlouvy (na něj se váží dodatky – ruční kontrola podle něj otevře jejich seznam),
 #  základ původní ceny: 0 = v registru je cena bez DPH, 1 = jen cena s DPH (kontrolor musí vědět, se kterým polem srovnává)]
-cr = [[r["idv"], mesta.index(r["mesto"]), r["predmet"].replace("Smlouva o dílo - ", "").strip()[:90], int(r["datum"][:4]),
+# Rok podpisu před OD_ROKU = starší smlouva, která od OD_ROKU měla dodatek (stránka ji nepočítá do průměrů).
+cr = [[r["idv"], mesta.index(r["mesto"]), " ".join(r["predmet"].replace("Smlouva o dílo - ", "").split())[:130], int(r["datum"][:4]),
        KATEGORIE.index(r["kategorie"]), kraje.index(r["kraj"]), pasmo_mesta(OBCE[r["mesto_ico"]]["obyvatel"]), round(float(r["cena_puvodni"])),
        int(r["n_dod_navazanych"]) + int(r["n_dod_odhadnutych"]) + int(r["n_dod_prilohou"]),
        (0.0 if r["ma_dodatek"] == "0" else float(r["zmena_pct"]) if r["zmena_pct"] != "" else None),
@@ -163,6 +165,12 @@ sebrano = {k: sum(1 for o in OBCE.values() if o.get("kategorie") == k and (SBER 
 pokryti = {k: {"smluv": sum(1 for r in K if r["kategorie"] == k), "mest": len({r["mesto_ico"] for r in K if r["kategorie"] == k}),
                "mest_sebrano": sebrano[k],
                "mest_celkem": sum(1 for o in OBCE.values() if o.get("kategorie") == k)} for k in KATEGORIE}
+# doplňkový sběr (api_doplnek.py): starší smlouvy s dodatky a smlouvy mimo obor stavebnictví – hotové město = soubor
+DOPLNEK = KOREN / "data" / "rs_api3"
+doplnek = sum(1 for o in OBCE.values() if o.get("kategorie") in KATEGORIE and (DOPLNEK / f"rs_{o['ico']}.jsonl.gz").exists())
+# „sestaveno“ na stránce znamená stáří dat, ne den přepočtu: u dat z API datum nejnovějšího staženého souboru
+_soubory = [f for s in (SBER, DOPLNEK) for f in s.glob("rs_*.jsonl.gz")]
+STARI_DAT = date.fromtimestamp(max(f.stat().st_mtime for f in _soubory)) if "api" in KOHORTA and _soubory else date.today()
 
 # vzorek po smlouvách – bez názvu města, předmětu i odkazu:
 # [druh, povaha, původní cena, změna % | null, má dodatek, náhodný výběr, typ města]
@@ -193,7 +201,7 @@ _upl = KOREN / "data" / "cr_api" / "uplnost.json"
 uplnost = json.loads(_upl.read_text(encoding="utf-8")) if "api" in KOHORTA and _upl.exists() else None
 
 DATA = {
-    "meta": {"sestaveno": date.today().isoformat(), "mesto": MESTO, "prah_mesto": PRAH_MESTO, "rok_do": ROK_DO,
+    "meta": {"sestaveno": STARI_DAT.isoformat(), "od_roku": 2022, "stat_do": 2025, "doplnek": doplnek, "mesto": MESTO, "prah_mesto": PRAH_MESTO, "rok_do": ROK_DO,
              "s_detailem": not BEZ_DETAILU, "presnost": presnost, "zdroj": "api" if "api" in KOHORTA else "exporty",
              "uplnost": uplnost,
              "mest_v_datech": len({r["mesto_ico"] for r in K}), "mest_sebrano": sum(sebrano.values()), "mest_celkem": sum(1 for o in OBCE.values() if o.get("kategorie") in KATEGORIE), "mesice_exportu": sorted(Path(f).name[3:10] for f in glob.glob(str(KOREN / "data/rs/*.stat.json")))},

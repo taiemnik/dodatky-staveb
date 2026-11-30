@@ -153,65 +153,70 @@ def prevod(r):
             "navaz": str(r.get("navazanyZaznam") or ""), "prilohy": [], "zdroj": r.get("source_Url") or ""}
 
 
-with open(KOREN / "data" / "obce.csv", encoding="utf-8-sig", newline="") as f:
-    mesta = [r for r in csv.DictReader(f, delimiter=";") if r.get("kategorie") in KATEGORIE]
-mesta.sort(key=lambda r: (KATEGORIE.index(r["kategorie"]), r["nazev"]))
-if JEN:
-    mesta = [m for m in mesta if m["ico"] == JEN]
-log(f"START: měst {len(mesta)}, hotových {sum(1 for m in mesta if (CIL / f'rs_{m['ico']}.jsonl.gz').exists())}")
-hotovo, volani_pri_cekani = 0, -1000
-if POCKEJ:
-    log(f"čekám {POCKEJ} minut před prvním dotazem")
-    time.sleep(POCKEJ * 60)
-try:
-    for m in mesta:
-        cil = CIL / f"rs_{m['ico']}.jsonl.gz"
-        if cil.exists():
-            continue
-        if hotovo >= MAX_MEST:
-            break
-        while True:
-            v0 = volani
-            try:
-                zaklad = vse(f"icoPlatce:{m['ico']} AND oblast:stav AND cena:>999999 AND {OBDOBI}")
-                # dodatky: vše s vazbou na jiný záznam (bez ohledu na obor a slovo v předmětu),
-                # a k tomu stavební záznamy se slovem „dodatek“, které vazbu vyplněnou nemají
-                navazane = vse(f"icoPlatce:{m['ico']} AND (navazanyZaznam:[1 TO *] OR "
-                               f"(oblast:stav AND predmet:dodatek)) AND {OBDOBI}")
+def main():
+    with open(KOREN / "data" / "obce.csv", encoding="utf-8-sig", newline="") as f:
+        mesta = [r for r in csv.DictReader(f, delimiter=";") if r.get("kategorie") in KATEGORIE]
+    mesta.sort(key=lambda r: (KATEGORIE.index(r["kategorie"]), r["nazev"]))
+    if JEN:
+        mesta = [m for m in mesta if m["ico"] == JEN]
+    log(f"START: měst {len(mesta)}, hotových {sum(1 for m in mesta if (CIL / f'rs_{m['ico']}.jsonl.gz').exists())}")
+    hotovo, volani_pri_cekani = 0, -1000
+    if POCKEJ:
+        log(f"čekám {POCKEJ} minut před prvním dotazem")
+        time.sleep(POCKEJ * 60)
+    try:
+        for m in mesta:
+            cil = CIL / f"rs_{m['ico']}.jsonl.gz"
+            if cil.exists():
+                continue
+            if hotovo >= MAX_MEST:
                 break
-            except Limit:
-                # limit tarifu se neobchází: počkáme a město zkusíme znovu. Když limit přijde hned po čekání,
-                # je nejspíš denní – pak skončíme a pokračuje se další den (hotová města se přeskočí).
-                if volani - volani_pri_cekani < 30 and not (KONEC_PRI_LIMITU and volani_pri_cekani < 0):
-                    raise Stop(f"limit API i po čekání (celkem {volani} volání) – nejspíš denní, pokračovat další den")
-                if KONEC_PRI_LIMITU:
-                    raise Stop(f"limit API po {volani} voláních – konec kusu")
-                log(f"limit API po {volani} voláních, čekám {CEKANI_NA_LIMIT // 60} minut")
-                time.sleep(CEKANI_NA_LIMIT)
-                volani_pri_cekani = volani
-        # Z navázaných záznamů si necháme jen ty k věci: bez vazby (přišly přes „stavebnictví a slovo dodatek“)
-        # a ty, které se váží ke smlouvě ze základu – přímo, nebo přes jiný ponechaný dodatek (řetěz dodatků).
-        # Dodatky nájemních, dotačních a jiných smluv města pro tento účel nepotřebujeme, tak se neukládají.
-        idsm = lambda r: str((r.get("identifikator") or {}).get("idSmlouvy") or "")
-        ponechat = dict(zaklad)
-        znama_ids = {idsm(r) for r in zaklad.values()}
-        zbyva = {i: r for i, r in navazane.items() if i not in ponechat}
-        while True:
-            nove = {i: r for i, r in zbyva.items()
-                    if not r.get("navazanyZaznam") or str(r.get("navazanyZaznam")) in znama_ids}
-            if not nove:
-                break
-            ponechat.update(nove)
-            znama_ids |= {idsm(r) for r in nove.values()}
-            zbyva = {i: r for i, r in zbyva.items() if i not in nove}
-        docasny = cil.with_suffix(".part")
-        with gzip.open(docasny, "wt", encoding="utf-8") as out:
-            for r in ponechat.values():
-                out.write(json.dumps(prevod(r), ensure_ascii=False) + "\n")
-        docasny.replace(cil)
-        hotovo += 1
-        log(f"{m['nazev']} ({m['kategorie']}): základ {len(zaklad)}, k nim dodatků {len(ponechat) - len(zaklad)} "
-            f"z {len(navazane)} navázaných záznamů města, volání {volani - v0} (celkem {volani})")
-except Stop as e:
-    log(f"STOP: {e}")
-log(f"KONEC: měst v tomto běhu {hotovo}, volání {volani}, nezískaných záznamů {chybi_celkem}")
+            while True:
+                v0 = volani
+                try:
+                    zaklad = vse(f"icoPlatce:{m['ico']} AND oblast:stav AND cena:>999999 AND {OBDOBI}")
+                    # dodatky: vše s vazbou na jiný záznam (bez ohledu na obor a slovo v předmětu),
+                    # a k tomu stavební záznamy se slovem „dodatek“, které vazbu vyplněnou nemají
+                    navazane = vse(f"icoPlatce:{m['ico']} AND (navazanyZaznam:[1 TO *] OR "
+                                   f"(oblast:stav AND predmet:dodatek)) AND {OBDOBI}")
+                    break
+                except Limit:
+                    # limit tarifu se neobchází: počkáme a město zkusíme znovu. Když limit přijde hned po čekání,
+                    # je nejspíš denní – pak skončíme a pokračuje se další den (hotová města se přeskočí).
+                    if volani - volani_pri_cekani < 30 and not (KONEC_PRI_LIMITU and volani_pri_cekani < 0):
+                        raise Stop(f"limit API i po čekání (celkem {volani} volání) – nejspíš denní, pokračovat další den")
+                    if KONEC_PRI_LIMITU:
+                        raise Stop(f"limit API po {volani} voláních – konec kusu")
+                    log(f"limit API po {volani} voláních, čekám {CEKANI_NA_LIMIT // 60} minut")
+                    time.sleep(CEKANI_NA_LIMIT)
+                    volani_pri_cekani = volani
+            # Z navázaných záznamů si necháme jen ty k věci: bez vazby (přišly přes „stavebnictví a slovo dodatek“)
+            # a ty, které se váží ke smlouvě ze základu – přímo, nebo přes jiný ponechaný dodatek (řetěz dodatků).
+            # Dodatky nájemních, dotačních a jiných smluv města pro tento účel nepotřebujeme, tak se neukládají.
+            idsm = lambda r: str((r.get("identifikator") or {}).get("idSmlouvy") or "")
+            ponechat = dict(zaklad)
+            znama_ids = {idsm(r) for r in zaklad.values()}
+            zbyva = {i: r for i, r in navazane.items() if i not in ponechat}
+            while True:
+                nove = {i: r for i, r in zbyva.items()
+                        if not r.get("navazanyZaznam") or str(r.get("navazanyZaznam")) in znama_ids}
+                if not nove:
+                    break
+                ponechat.update(nove)
+                znama_ids |= {idsm(r) for r in nove.values()}
+                zbyva = {i: r for i, r in zbyva.items() if i not in nove}
+            docasny = cil.with_suffix(".part")
+            with gzip.open(docasny, "wt", encoding="utf-8") as out:
+                for r in ponechat.values():
+                    out.write(json.dumps(prevod(r), ensure_ascii=False) + "\n")
+            docasny.replace(cil)
+            hotovo += 1
+            log(f"{m['nazev']} ({m['kategorie']}): základ {len(zaklad)}, k nim dodatků {len(ponechat) - len(zaklad)} "
+                f"z {len(navazane)} navázaných záznamů města, volání {volani - v0} (celkem {volani})")
+    except Stop as e:
+        log(f"STOP: {e}")
+    log(f"KONEC: měst v tomto běhu {hotovo}, volání {volani}, nezískaných záznamů {chybi_celkem}")
+
+
+if __name__ == "__main__":
+    main()
