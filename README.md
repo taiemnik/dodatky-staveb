@@ -76,6 +76,8 @@ Kontrola úplnosti proti exportům to neukázala: srovnávací seznam prošel **
 - **Starší smlouvy** (před 2022) jsou v datech jen tehdy, když se od roku 2022 měnily. Do průměrů se proto nepočítají.
 - **Konečná cena nula nebo záporná** (33 smluv) se vede jako neznámá – hodnoty dodatků v polích registru se nedají sečíst.
 - **Stránka:** cenový filtr od–do pro všechny oddíly, červené tečky zvoleného města, řazení tabulky smluv a hledání podle názvu.
+- **Dvojí započtení dodatku (nález kontroly z Cursoru, 30. 11. 2026):** když město po dodatku přepíše cenu v původním záznamu, API vrací jen novou cenu a výpočet k ní dodatek přičetl znovu (most Kpt. Jaroše +25,8 % místo +34,5 %, odkanalizování Vlčovic a Mniší 156,0 místo 147,3 mil. Kč). `registr_verze.py` u smluv, jejichž platná verze vznikla až po podpisu dodatku, stáhne z Registru smluv nejstarší verzi záznamu a kohorta z ní bere původní cenu.
+- **Nápověda u „Moje město“:** najetím myší na řádek nebo sloupec se ukáže, jak číslo číst, jestli rozdíl proti ostatním může být náhoda (95% rozpětí podílu nebo průměru) a u řádku „Korunově“ výdaje města na stavby a opravy z Monitoru MF (`monitor_stavby.py`).
 
 ## Plný sběr přes API Hlídače státu (27.–28. 11. 2026)
 
@@ -154,6 +156,8 @@ Spouštět z kořene repa. Python vždy s `-I` (zpracovává stažená data).
 | `skripty/hs_api.py`, `api_sber.py` | API Hlídače s tokenem z `.env`; plný sběr metadat stavebních smluv a dodatků 388 měst od roku 2022 do `data/rs_api2/` (jeden dotaz za 4 s, jde přerušit a pustit znovu; u každého města kontroluje úplnost) |
 | `skripty/api_doplnek.py` | doplňkový sběr do `data/rs_api3/`: smlouvy mimo obor stavebnictví se stavebním slovem, starší smlouvy k dodatkům od 2022 a jejich dodatky |
 | `skripty/obor.py` | pravidla „je to smlouva o stavebních pracích?“ pro data z exportů i z API |
+| `skripty/registr_verze.py` | nejstarší verze záznamu z Registru smluv do `data/rs_verze/` tam, kde město po dodatku přepsalo cenu (jinak by se dodatek započetl dvakrát) |
+| `skripty/monitor_stavby.py` | výdaje na stavby (pol. 6121) a opravy (pol. 5171) na obyvatele z Monitoru MF přes BI-CHECK, srovnání se sídly ORP; JSON pro nápovědu na stránce |
 | `skripty/uplnost_api.py` | kolik smluv známých z exportů registru stránka nemá – kontrola po každém sběru (nepozná smlouvy, které nepozná ani slovník) |
 | `skripty/aktualizuj.sh` | po dalším kusu sběru: kohorta 2022–2026 z obou sběrů, kontrola úplnosti, stránka a commit (push zvlášť) |
 | `skripty/hs_hledej.py` | hledání na Hlídači dotazovacím jazykem → CSV |
@@ -233,7 +237,7 @@ Stažené exporty leží v `data/rs/` zabalené (`.jsonl.gz`); před výpočtem 
 
 - **Plný sběr z otevřených dat registru se nepovedl.** Server `data.smlouvy.gov.cz` 25. 11. po zhruba 1,5 GB přenosů přestal odpovídat a 26. 11. shodil i dva souběžné přenosy do dvou minut. Stahování je zastavené. Plný sběr proto proběhl přes API Hlídače státu; pět stažených měsíců exportů slouží jako nezávislá kontrola jeho úplnosti.
 - **U 1 895 z 10 390 smluv plného sběru (18 %) je v registru jen cena s DPH.** Bere se jako původní cena a i práh 1 mil. Kč se u nich měří cenou s DPH. Když má dodatek takové smlouvy hodnotu bez DPH, vychází změna v procentech nižší. Karta ruční kontroly základ ceny u každé smlouvy uvádí.
-- **Sběr přes API nenajde zhruba 13 % stavebních smluv** – Hlídač je nevede v oboru stavebnictví, takže dotazu `oblast:stav` nevyhoví. API také nevrací starší verze záznamu (výchozí cena přepsaná městem vychází jako menší změna) a hodnota dodatku nemá znaménko.
+- **Sběr přes API nenajde zhruba 13 % stavebních smluv** – Hlídač je nevede v oboru stavebnictví, takže dotazu `oblast:stav` nevyhoví (část doplňuje `api_doplnek.py`). API nevrací starší verze záznamu; nejstarší verzi stahuje `registr_verze.py` jen u smluv, jejichž platná verze vznikla až po podpisu navázaného dodatku. Jinde přepsaná cena projde jako původní. Hodnota dodatku nemá znaménko.
 
 - **Čtení cen je vyladěné na kopřivnické šablony dodatků.** Tam se cena z textu shodla s registrem u 71 ze 72 dodatků, u jiných měst zatím jen u 73 z 87. Rozpory jsou vyřazené, takže vzorek ČR má méně smluv s jistou cenou (85 z 97).
 - **Lehká metoda je dolní mez.** Stažených měsíců je pět (4, 6, 7, 8/2023 a 10/2024); ze 58 smluv vzorku s dodatkem jich zachytila 14.

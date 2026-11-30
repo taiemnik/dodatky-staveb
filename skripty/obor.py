@@ -42,6 +42,7 @@ RE_NENI_STAVBA = re.compile(
     # spolupráce, služby, provoz
     r"|spoluprac|sdruzeni\b|sdruzen\w* (financnich )?prostredk|(spolecn|centralizovan)\w* zadavani|smlouv\w* o (poskytovani|poskytnuti) sluzeb"
     r"|komunalni(ch)? sluz|dopravni obsluznost|(svoz|sber)\w* odpad|zimni udrzb|udrzb\w* (verejne )?zelen|\buklid|smlouv\w* o pripojeni|licenc|software|provozovan|zajisteni [a-z ]{0,30}provozu"
+    r"|sprav\w* a (bezn\w* )?udrzb"          # dlouhodobá služba správce (Ostrava: „Správa a údržba MK, VO, kolektorů“, 385 mil.)
     # přeložky sítí jen jako dohoda s vlastníkem sítě; přeložka stavěná městem je stavba
     r"|o (zajisteni |realizaci |provedeni )?prelozk|zajisteni prelozk|prelozk\w* (cez|distribucni|plynarensk|site elektronickych|zarizeni)|uhrade [a-z ]{0,20}nakladu|pravidelne udrzby|provadeni [a-z ]{0,15}udrzby|casosber|\bprav[ao] stavby"
     r"|ramcov|vyporadan|narovnan|prikazni|mandatni"

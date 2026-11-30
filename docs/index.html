@@ -44,7 +44,7 @@ svg .osa{stroke:var(--line);stroke-width:1}
 svg [data-tip]{cursor:default}
 svg a [data-tip]{cursor:pointer}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--text-primary);color:var(--surface-1);padding:8px 10px;border-radius:6px;
-  font-size:13px;line-height:1.4;max-width:340px;white-space:pre-line;display:none}
+  font-size:13px;line-height:1.4;max-width:440px;white-space:pre-line;display:none}
 .legenda{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);margin-top:6px;flex-wrap:wrap}
 .legenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 table{border-collapse:collapse;width:100%;font-size:13px}
@@ -82,6 +82,10 @@ section[id],h2[id],h3[id]{scroll-margin-top:var(--lista,110px)}
 #k-bod circle{stroke:var(--surface-1);stroke-width:1.5;cursor:pointer}
 #k-bod .t1{fill:var(--t1)}#k-bod .t2{fill:var(--t2)}#k-bod .t3{fill:var(--t3)}#k-bod .moje{fill:var(--moje)}
 #k-bod.zeslabene circle:not(.moje){opacity:.28}
+/* nápověda k řádkům tabulky „Moje město“ */
+tr.s-tipem{cursor:help}
+tr.s-tipem:hover td{background:var(--line)}
+.tip-ikona{color:var(--text-muted);font-size:12px;margin-left:5px}
 /* řazení tabulky kliknutím na název sloupce */
 th button{font:inherit;font-weight:600;color:inherit;background:none;border:0;border-radius:0;padding:0;cursor:pointer;text-align:inherit}
 th button i{font-style:normal;margin-left:4px;opacity:.4}
@@ -274,7 +278,7 @@ th[aria-sort] button i{opacity:1}
     <li><b>Které smlouvy jsou ve srovnání měst:</b> smlouvy, které Hlídač státu řadí do stavebnictví, a k nim smlouvy z jiných oborů se stavebním slovem v předmětu. Z obou se podle předmětu vyřazuje to, co zjevně není dílo na stavbě: koupě, dary, nájmy, příspěvky, projektové dokumentace a dozory (ne zakázky „projekt i stavba“), služby, přeložky sítí hrazené jejich vlastníkovi a rámcové smlouvy bez pevné ceny. Rozhodují slova v předmětu, takže část smluv je zařazena chybně oběma směry – zejména holé „Smlouva o dílo“ bez popisu. Úplnost stažení se u každého dotazu kontroluje proti počtu, který hlásí API.</li>
     <li><b>Které roky:</b> podpis od roku 2022, a starší smlouvy, které od roku 2022 měly navázaný dodatek (jejich starší dodatky se započítávají). Průměry a podíly se počítají z let 2022–2025.</li>
     <li><b>Cena se čte z textu dodatku</b> a přijme se jen tehdy, když čísla vyjdou součtem (dosavadní cena + vícepráce − méněpráce = nová cena) a nejsou v rozporu s hodnotou v registru.</li>
-    <li><b>Výchozí cena je z nejstarší verze záznamu.</b> Aktuální verze někdy nese už konečnou cenu.</li>
+    <li><b>Výchozí cena je z nejstarší verze záznamu.</b> Město po dodatku někdy přepíše cenu v původním záznamu a dodatek by se pak započetl dvakrát. API Hlídače vrací jen platnou verzi, proto se u smluv, jejichž platná verze vznikla až po podpisu dodatku, bere nejstarší verze přímo z Registru smluv.</li>
     <li><b>Srovnání měst počítá s cenou bez DPH.</b> U <span id="zd-pocet"></span> smluv registr cenu bez DPH nemá; bere se cena s DPH a i hranice 1 mil. Kč se u nich měří jí.</li>
     <li><b>Obrat</b> = vícepráce + méněpráce k původní ceně. Malá čistá změna může skrývat velké přepsání projektu.</li>
   </ul>
@@ -285,7 +289,7 @@ th[aria-sort] button i{opacity:1}
 </main>
 <div id="tip" role="status"></div>
 
-<script src="data.js?v=ae36245ae9"></script>
+<script src="data.js?v=b7e3d415d1"></script>
 <script>
 // ---------- pomocné funkce ----------
 const D = window.DATA;
@@ -631,9 +635,54 @@ function razeni(el, radky) {
   // --- Moje město proti průměrům: stejné filtry roku, ceny a typu stavby pro město i pro srovnávací skupiny ---
   function souhrn(rr, prah) {
     const zn = rr.filter(r => r.z != null), n = zn.length, z = zn.map(r => r.z), zm = z.filter(x => Math.abs(x) > 0.005), c = f => zn.filter(f).length;
-    return {vse: rr.length, n, dod: rr.length ? rr.filter(r => r.d > 0).length / rr.length * 100 : null, prumer: prumer(z), med: kvantil(zm, .5),
-      p10: n ? c(r => r.z >= 10) / n * 100 : null, p20: n ? c(r => r.z >= 20) / n * 100 : null, p30: n ? c(r => r.z >= 30) / n * 100 : null,
-      pk: n ? c(r => r.kc >= prah) / n * 100 : null, kor: n ? (zn.reduce((a, r) => a + r.b + r.kc, 0) / zn.reduce((a, r) => a + r.b, 0) - 1) * 100 : null};
+    // k = počty smluv (pro rozpětí, ve kterém se podíl může pohybovat náhodou); sd = směrodatná odchylka změny ceny
+    const k = {dod: rr.filter(r => r.d > 0).length, p10: c(r => r.z >= 10), p20: c(r => r.z >= 20), p30: c(r => r.z >= 30), pk: c(r => r.kc >= prah)}, pr = prumer(z);
+    return {vse: rr.length, n, k, sd: n > 1 ? Math.sqrt(z.reduce((a, x) => a + (x - pr) ** 2, 0) / (n - 1)) : null,
+      dod: rr.length ? k.dod / rr.length * 100 : null, prumer: pr, med: kvantil(zm, .5),
+      p10: n ? k.p10 / n * 100 : null, p20: n ? k.p20 / n * 100 : null, p30: n ? k.p30 / n * 100 : null,
+      pk: n ? k.pk / n * 100 : null, kor: n ? (zn.reduce((a, r) => a + r.b + r.kc, 0) / zn.reduce((a, r) => a + r.b, 0) - 1) * 100 : null};
+  }
+  // --- nápověda k řádkům „Moje město“: jednoduchý závěr pro zvolené město (ukáže se najetím myší na řádek nebo sloupec) ---
+  function wilsonJS(k, n) {                              // 95% rozpětí podílu k z n v procentech (Wilsonův interval)
+    const z = 1.96, p = k / n, d = 1 + z * z / n, s = p + z * z / (2 * n), o = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+    return [(s - o) / d * 100, (s + o) / d * 100];
+  }
+  function nahodaPodil(k, n, ref) {                       // může rozdíl proti ostatním udělat náhoda?
+    if (n < 10 || ref == null) return 'Smluv je málo, rozdíl proti ostatním nejde odlišit od náhody.';
+    const [lo, hi] = wilsonJS(k, n);
+    return ref >= lo && ref <= hi ? `Rozdíl může být náhoda: při ${n} smlouvách je 95% rozpětí ${cs(lo, 0)}–${cs(hi, 0)} %.`
+      : `Rozdíl je větší, než by obvykle udělala náhoda (95% rozpětí ${cs(lo, 0)}–${cs(hi, 0)} %).`;
+  }
+  function nahodaPrumer(s, ref) {
+    if (s.n < 10 || s.sd == null || ref == null) return 'Smluv je málo, rozdíl proti ostatním nejde odlišit od náhody.';
+    const e = 1.96 * s.sd / Math.sqrt(s.n), lo = s.prumer - e, hi = s.prumer + e;
+    return ref >= lo && ref <= hi ? `Rozdíl může být náhoda: 95% rozpětí průměru je ${pct(lo)} až ${pct(hi)}.`
+      : `Rozdíl je větší, než by obvykle udělala náhoda (95% rozpětí ${pct(lo)} až ${pct(hi)}).`;
+  }
+  const proti = (a, b) => a == null || b == null ? 'nejde srovnat s' : Math.abs(a - b) < 0.3 ? 'zhruba stejně jako' : a < b ? 'méně než' : 'víc než';
+  function napovedy(nazev, M, P, V) {                    // M = město, P = stejně velká města, V = všechna města
+    const kdo = `${nazev}: `, ZNAM = 'Hodnota dodatku nemá v registru znaménko – zlevnění se může tvářit jako zdražení; jednotlivé případy ověřte v seznamu smluv.';
+    const sance = (kl, nazevPrahu) => kdo + `${nazevPrahu} u ${M.k[kl]} z ${M.n} smluv (${cs(M[kl], 1)} %), stejně velká města ${cs(P[kl], 1)} %, všechna ${cs(V[kl], 1)} %.\n`
+      + nahodaPodil(M.k[kl], M.n, V[kl]) + '\n' + ZNAM;
+    let kor = 'Součet konečných cen proti součtu původních: kolik peněz dodatky přidaly. Velké stavby váží víc.\n'
+      + kdo + `${pct(M.kor)}, stejně velká města ${pct(P.kor)}, všechna ${pct(V.kor)} – v penězích ${proti(M.kor, V.kor)} všechna města a ${proti(M.kor, P.kor)} stejně velká.`;
+    const mon = D.monitor && D.monitor[nazev];
+    if (mon) {                                           // kontext z Monitoru MF: kolik město do staveb a oprav vůbec dává
+      const pod = Object.values(D.monitor).filter(v => v[3] === mon[3]);
+      kor += `\nVýdaje města na stavby a opravy (Monitor MF, pol. 6121 a 5171, průměr 2022–2025): ${cs(mon[0] + mon[1], 0)} Kč na obyvatele a rok`
+        + ` (stavby ${cs(mon[0], 0)}, opravy ${cs(mon[1], 0)}); medián stejně velkých měst ${cs(kvantil(pod.map(v => v[0] + v[1]), .5), 0)} Kč.`
+        + ` Změna cen dodatky je ${cs(mon[2], 1)} % těchto výdajů, medián stejně velkých měst ${cs(kvantil(pod.map(v => v[2]), .5), 1)} %. Tohle srovnání nebere ohled na filtry.`;
+    }
+    return [
+      kdo + `${M.vse} smluv po filtrech, cena známá u ${M.n}. Pod 30 smlouvami berte procenta jako orientaci – jedna stavba je pohne o několik bodů.`,
+      kdo + `dodatek má ${cs(M.dod, 0)} % smluv, stejně velká města ${cs(P.dod, 0)} %, všechna ${cs(V.dod, 0)} %.\n` + nahodaPodil(M.k.dod, M.vse, V.dod)
+        + '\nVíc smluv s dodatkem nemusí znamenat horší přípravu: část měst dodatkem řeší i posun termínu a v registru ho navazuje, jiná změny nezveřejní. Dodatek přiložený k původní smlouvě se nepočítá.',
+      kdo + `${pct(M.prumer)}, stejně velká města ${pct(P.prumer)}, všechna ${pct(V.prumer)}.\n` + nahodaPrumer(M, V.prumer)
+        + '\nPrůměr táhne několik smluv s velkým nárůstem; kolik to stálo peněz, ukazuje řádek „Korunově“.',
+      kdo + `typická změna tam, kde se cena změnila, je ${pct(M.med)}; stejně velká města ${pct(P.med)}, všechna ${pct(V.med)}. Na jednotlivé velké nárůsty reaguje málo.`,
+      sance('p10', 'nárůst 10 % a víc'), sance('p20', 'nárůst 20 % a víc'), sance('p30', 'nárůst 30 % a víc'),
+      kdo + `nárůst nad korunový práh u ${M.k.pk} z ${M.n} smluv. Záleží hlavně na velikosti zakázek – město s velkými stavbami má tenhle podíl vyšší. Férovější je srovnání se stejně velkými městy (${cs(P.pk, 1)} %).`,
+      kor];
   }
   function moje(prah) {
     const el = $('k-moje-vystup'), nazev = mojeJmeno();
@@ -649,13 +698,17 @@ function razeni(el, radky) {
       ['Šance na anomálii (20 % a víc)', s => s.p20 == null ? '–' : cs(s.p20, 1) + ' %'], ['Šance na abnormální nárůst (30 % a víc)', s => s.p30 == null ? '–' : cs(s.p30, 1) + ' %'],
       [`Nárůst o ${cs(prah / 1e6, 1)} mil. Kč a víc`, s => s.pk == null ? '–' : cs(s.pk, 1) + ' %'], ['Korunově', s => pct(s.kor)]];
     const moje0 = sk[0][1], mimo = R.filter(r => r.mesto === nazev && vlastnostiOK(r) && !doPrumeru(r)).length;
+    const tipy = napovedy(nazev, moje0, sk[1][1], sk[4][1]);
     el.innerHTML = (moje0.n < 15 ? `<div class="varovani">${esc(nazev)} má po filtrech jen ${moje0.n} smluv se známou cenou. Jedna stavba pohne procenty o několik bodů – berte to jako orientaci, ne jako výsledek.</div>` : '')
       + (mimo ? `<p class="pozn">Do tabulky se počítají smlouvy z let ${OD}–${STAT_DO}. Starší smlouvy a poslední ročník tohoto města (${mimo}) jsou v grafu a v seznamu dole.</p>` : '')
+      + '<p class="pozn">Najetím myší na řádek nebo na sloupec v grafu se ukáže, jak číslo číst a jestli rozdíl proti ostatním může být jen náhoda.</p>'
       + '<div class="tab" style="max-height:none"><table><tr><th>Ukazatel</th>' + sk.map(([n], i) => `<th class="c">${i ? esc(n) : '<b>' + esc(n) + '</b>'}</th>`).join('') + '</tr>'
-      + radky.map(([n, f]) => `<tr><td>${n}</td>` + sk.map(([, s], i) => `<td class="c">${i ? f(s) : '<b>' + f(s) + '</b>'}</td>`).join('') + '</tr>').join('') + '</table></div>'
+      + radky.map(([n, f], j) => `<tr class="s-tipem" data-tip="${esc(tipy[j])}"><td>${n}<span class="tip-ikona" aria-hidden="true">ⓘ</span></td>`
+        + sk.map(([, s], i) => `<td class="c">${i ? f(s) : '<b>' + f(s) + '</b>'}</td>`).join('') + '</tr>').join('') + '</table></div>'
       + '<div class="grafy"><div class="graf"><h3>Šance na anomálii (nárůst 20 % a víc)</h3><div id="k-moje-g1"></div></div><div class="graf"><h3>Průměrná změna ceny</h3><div id="k-moje-g2"></div></div></div>';
-    pruhy($('k-moje-g1'), sk.map(([n, s]) => ({nazev: n.length > 24 ? n.slice(0, 23) + '…' : n, hodnota: s.p20, pozn: `n = ${s.n}`, tip: `${n}\n${cs(s.p20, 1)} % z ${s.n} smluv se známou cenou`})), {d: 1});
-    pruhy($('k-moje-g2'), sk.map(([n, s]) => ({nazev: n.length > 24 ? n.slice(0, 23) + '…' : n, hodnota: s.prumer, pozn: `n = ${s.n}`, tip: `${n}\nprůměr ${pct(s.prumer)} z ${s.n} smluv`})), {d: 1, znam: true});
+    // u sloupce zvoleného města stejná nápověda jako u řádku tabulky, u ostatních skupin jen čísla
+    pruhy($('k-moje-g1'), sk.map(([n, s], i) => ({nazev: n.length > 24 ? n.slice(0, 23) + '…' : n, hodnota: s.p20, pozn: `n = ${s.n}`, tip: i ? `${n}\n${cs(s.p20, 1)} % z ${s.n} smluv se známou cenou` : tipy[5]})), {d: 1});
+    pruhy($('k-moje-g2'), sk.map(([n, s], i) => ({nazev: n.length > 24 ? n.slice(0, 23) + '…' : n, hodnota: s.prumer, pozn: `n = ${s.n}`, tip: i ? `${n}\nprůměr ${pct(s.prumer)} z ${s.n} smluv` : tipy[2]})), {d: 1, znam: true});
   }
   function kresli(zachovatStranu) {
     if (!zachovatStranu) strana = 0;

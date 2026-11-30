@@ -19,7 +19,7 @@ import random
 import re
 import statistics as st
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
@@ -170,6 +170,21 @@ sebrano = {k: sum(1 for o in OBCE.values() if o.get("kategorie") == k and (SBER 
 pokryti = {k: {"smluv": sum(1 for r in K if r["kategorie"] == k), "mest": len({r["mesto_ico"] for r in K if r["kategorie"] == k}),
                "mest_sebrano": sebrano[k],
                "mest_celkem": sum(1 for o in OBCE.values() if o.get("kategorie") == k)} for k in KATEGORIE}
+# Monitor MF (skripty/monitor_stavby.py): stavby (pol. 6121) a opravy (pol. 5171) na obyvatele a změna ceny dodatky
+# jako podíl těchto výdajů, průměr 2022–2025. Na stránce jen v nápovědě k řádku „Korunově“. Klíč = název města;
+# název, který v datech nese víc IČO, se vynechá (nešlo by poznat, ke kterému městu patří).
+_mon = KOREN / "data" / "monitor" / "stavby_2022-2025.json"
+monitor = {}
+if _mon.exists():
+    _M = json.loads(_mon.read_text(encoding="utf-8"))
+    _ica = defaultdict(set)
+    for r in K:
+        _ica[r["mesto"]].add(r["mesto_ico"].zfill(8))
+    for _n in mesta:
+        if len(_ica[_n]) == 1:
+            _i = next(iter(_ica[_n]))
+            if _i in _M:
+                monitor[_n] = [_M[_i]["inv"], _M[_i]["opr"], _M[_i]["dod"], pasmo_mesta(OBCE[_i]["obyvatel"])]
 # doplňkový sběr (api_doplnek.py): starší smlouvy s dodatky a smlouvy mimo obor stavebnictví – hotové město = soubor
 DOPLNEK = KOREN / "data" / "rs_api3"
 doplnek = sum(1 for o in OBCE.values() if o.get("kategorie") in KATEGORIE and (DOPLNEK / f"rs_{o['ico']}.jsonl.gz").exists())
@@ -212,6 +227,7 @@ DATA = {
              "mest_v_datech": len({r["mesto_ico"] for r in K}), "mest_sebrano": sum(sebrano.values()), "mest_celkem": sum(1 for o in OBCE.values() if o.get("kategorie") in KATEGORIE), "mesice_exportu": sorted(Path(f).name[3:10] for f in glob.glob(str(KOREN / "data/rs/*.stat.json")))},
     "vzorek": vzorek, "vz": vz, "mesto": mesto, "duvody": duvody, "druhy": SEZNAM_DRUHU, "povahy": SEZNAM_POVAH,
     "cr": cr, "kraje": kraje, "mesta": mesta, "kategorie": KATEGORIE, "pokryti": pokryti, "zdroje": ZDROJE, "pasma_mest": PASMA_MEST,
+    "monitor": monitor,      # název města -> [stavby Kč/obyv., opravy Kč/obyv., změna ceny dodatky v % těchto výdajů, pásmo obyvatel]
     "registr": dict(S),
 }
 cil = KOREN / "docs" / "data.js"
