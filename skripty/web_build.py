@@ -39,6 +39,11 @@ def nacti(cesta):
         return list(csv.DictReader(f, delimiter=";"))
 
 
+def bez_osob(text):
+    """Předmět smlouvy bez jmen osob s oslovením („evidenční smlouvu měla pí …“) – na stránce k ničemu nejsou."""
+    return re.sub(r"\b(pan|pana|panu|paní|pí)\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]{2,}", r"\1 [jméno]", text)
+
+
 def wilson(k, n, z=1.96):
     """95% interval spolehlivosti pro podíl k z n (v procentech)."""
     if n == 0:
@@ -101,7 +106,7 @@ for r in RK:                                             # tatáž smlouva zveř
         uniq[k] = r
 RK = list(uniq.values())
 mesto = [{"id": r["id"] if not BEZ_DETAILU else "",
-          "p": (r["predmet"].replace("Smlouva o dílo - ", "").strip()[:110]) if not BEZ_DETAILU else "",
+          "p": bez_osob(r["predmet"].replace("Smlouva o dílo - ", "").strip())[:110] if not BEZ_DETAILU else "",
           "r": int(r["podpis"][:4]), "u": UTVARY.get(r["utvar"], "jiný / neuveden"),
           "k": SEZNAM_DRUHU.index(druh(r["predmet"])), "h": SEZNAM_POVAH.index(povaha(r["predmet"])),
           "b": round(float(r["cena_puvodni"])), "f": round(float(r["cena_konecna"])),
@@ -150,7 +155,7 @@ def zdroj_ceny(r):
 #  ID smlouvy (na něj se váží dodatky – ruční kontrola podle něj otevře jejich seznam),
 #  základ původní ceny: 0 = v registru je cena bez DPH, 1 = jen cena s DPH (kontrolor musí vědět, se kterým polem srovnává)]
 # Rok podpisu před OD_ROKU = starší smlouva, která od OD_ROKU měla dodatek (stránka ji nepočítá do průměrů).
-cr = [[r["idv"], mesta.index(r["mesto"]), " ".join(r["predmet"].replace("Smlouva o dílo - ", "").split())[:130], int(r["datum"][:4]),
+cr = [[r["idv"], mesta.index(r["mesto"]), bez_osob(" ".join(r["predmet"].replace("Smlouva o dílo - ", "").split()))[:130], int(r["datum"][:4]),
        KATEGORIE.index(r["kategorie"]), kraje.index(r["kraj"]), pasmo_mesta(OBCE[r["mesto_ico"]]["obyvatel"]), round(float(r["cena_puvodni"])),
        int(r["n_dod_navazanych"]) + int(r["n_dod_odhadnutych"]) + int(r["n_dod_prilohou"]),
        (0.0 if r["ma_dodatek"] == "0" else float(r["zmena_pct"]) if r["zmena_pct"] != "" else None),
